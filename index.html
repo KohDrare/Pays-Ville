@@ -372,69 +372,63 @@ $("myCats").onclick=e=>{const d=e.target.closest("[data-del]");if(!d)return;myCa
 $("addCatB").onclick=()=>addCat("newCatB",renderMyCats);
 $("newCatB").onkeydown=e=>{if(e.key==="Enter")$("addCatB").click()};
 
-/* ---------- réseau (PeerJS, pair à pair, sans compte) ---------- */
-function loadPeer(){if(window.Peer)return Promise.resolve();return new Promise((res,rej)=>{const urls=["https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js","https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"];let i=0;const t=()=>{if(i>=urls.length)return rej(new Error("lib"));const s=document.createElement("script");s.src=urls[i++];s.onload=()=>res();s.onerror=t;document.head.appendChild(s)};t()})}
-const PEEROPTS={debug:0,config:{iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"},{urls:"stun:openrelay.metered.ca:80"},
-  {urls:["turn:openrelay.metered.ca:80","turn:openrelay.metered.ca:443","turn:openrelay.metered.ca:443?transport=tcp","turns:openrelay.metered.ca:443"],username:"openrelayproject",credential:"openrelayproject"}]}};
+/* ---------- réseau (Supabase Realtime : relais websocket, sans compte joueur) ---------- */
+const SB_URL="https://zbaljwnofxdulxxgiqho.supabase.co",SB_KEY="sb_publishable_qr5gxQdaemqyV--qG7Umow_F8wgPIaB";
+let sb=null,ch=null;
+function loadLib(){if(window.supabase)return Promise.resolve();return new Promise((res,rej)=>{const urls=["https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js","https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"];let i=0;const t=()=>{if(i>=urls.length)return rej(new Error("lib"));const s=document.createElement("script");s.src=urls[i++];s.onload=()=>res();s.onerror=t;document.head.appendChild(s)};t()})}
+function client(){if(!sb)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false},realtime:{params:{eventsPerSecond:20}}});return sb}
 function mkCode(){let s="";for(let i=0;i<5;i++)s+=rnd(CODEABC.split(""));return s}
-function send(m){if(role==="client"){try{conn&&conn.open&&conn.send(m)}catch(e){}}else hostRecv(me.pid,m)}
-function bc(m){if(role==="host")for(const pid in conns){const c=conns[pid];try{c.open&&c.send(m)}catch(e){}}handle(m)}
-function leave(){try{peer&&peer.destroy()}catch(e){}peer=null;conn=null;conns={};H=null;role=null;clearInterval(tPlay);clearInterval(tRev);show("home")}
+function chSend(ev,payload){try{ch&&ch.send({type:"broadcast",event:ev,payload})}catch(e){}}
+function send(m){if(role==="client")chSend("toHost",{from:me.pid,m});else hostRecv(me.pid,m)}
+function bc(m){if(role==="host")chSend("all",m);handle(m)}
+function setNet(on){const n=$("netState");if(n)n.textContent=on?(role==="host"?"● Tu es l'hôte":"● Connecté"):"○ Reconnexion…"}
+function leave(){try{ch&&sb&&sb.removeChannel(ch)}catch(e){}ch=null;H=null;role=null;clearInterval(tPlay);clearInterval(tRev);show("home")}
 $("leave1").onclick=leave;$("leave2").onclick=leave;
+function joinChannel(c,onReady,onFail){const cl=client();ch=cl.channel("pbac-"+c,{config:{broadcast:{self:false,ack:false},presence:{key:me.pid}}});
+  ch.on("broadcast",{event:"all"},({payload})=>{if(role==="client")onAll(payload)});
+  ch.on("broadcast",{event:"toHost"},({payload})=>{if(role==="host"&&payload)onToHost(payload)});
+  ch.on("presence",{event:"leave"},({leftPresences})=>{if(role!=="host")return;(leftPresences||[]).forEach(x=>onLeave(x.pid))});
+  let ready=false;
+  ch.subscribe(st=>{if(st==="SUBSCRIBED"){setNet(true);ch.track({pid:me.pid,host:role==="host"});if(!ready){ready=true;onReady()}}
+    else if(st==="CHANNEL_ERROR"||st==="TIMED_OUT"||st==="CLOSED"){setNet(false);if(!ready)onFail(st)}})}
 
 $("goSetup").onclick=async()=>{unlockAudio();snd=draft.snd;me.name=$("nameA").value.trim().slice(0,16)||"Moi";ls.set("name",me.name);
   const cfg={dur:DUR[draft.d],rounds:RND[draft.r],n:NC[draft.n],rev:REV[draft.v],hard:draft.hard,shuf:draft.shuf,cats:draft.cats.map(c=>typeof c==="number"?BASE[c]:c)};
   H={cfg,players:[{pid:me.pid,name:me.name,total:0,last:0,on:true}],k:-1,phase:"lobby",answers:{},used:[]};
   if(role==="solo"){P.players=H.players;cfg.rev=4;newRound();return}
   $("goSetup").disabled=true;$("setupErr").textContent="Création de la salle…";
-  try{await loadPeer()}catch(e){$("setupErr").textContent="Impossible de charger le module réseau. Vérifie ta connexion.";$("goSetup").disabled=false;return}
-  openHostPeer()};
-function openHostPeer(tries=0,keep){if(!keep)code=mkCode();peer=new Peer(PFX+code,PEEROPTS);
-  peer.on("open",()=>{$("goSetup").disabled=false;$("setupErr").textContent="";if(scr==="setup"){bcLobby();show("lobby")}setNet(true)});
-  peer.on("error",e=>{if(e.type==="unavailable-id"){if(keep){setTimeout(()=>{try{peer.destroy()}catch(x){}openHostPeer(0,true)},3000);return}if(tries<4){peer.destroy();openHostPeer(tries+1);return}}
-    if(scr==="setup"){$("setupErr").textContent="Connexion impossible au serveur de salles ("+e.type+"). Réessaie.";$("goSetup").disabled=false}
-    else if(["network","server-error","socket-error","socket-closed"].includes(e.type))setNet(false)});
-  peer.on("disconnected",()=>{setNet(false);setTimeout(hostHeal,800)});
-  peer.on("connection",c=>{c.on("data",d=>onConnData(c,d));c.on("close",()=>onConnClose(c));c.on("error",()=>onConnClose(c))})}
-function setNet(on){const n=$("netState");if(!n)return;n.textContent=on?(role==="host"?"● Tu es l'hôte":"● Connecté"):"○ Reconnexion…"}
-/* l'hôte se reconnecte tout seul au serveur de salles (ex. après être parti sur WhatsApp) */
-function hostHeal(){if(role!=="host"||!peer)return;if(peer.destroyed){openHostPeer(0,true);return}if(peer.disconnected){try{peer.reconnect()}catch(e){}}}
-setInterval(hostHeal,4000);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")hostHeal()});
-function onConnData(c,d){if(!d||typeof d!=="object")return;
-  if(d.t==="hello"){const pid=String(d.pid||"").slice(0,12),name=String(d.name||"Joueur").trim().slice(0,16)||"Joueur";if(!pid)return;
-    c.pid=pid;if(conns[pid]&&conns[pid]!==c){try{conns[pid].close()}catch(e){}}conns[pid]=c;
-    let p=H.players.find(x=>x.pid===pid),fresh=!p||!p.on;if(p){p.on=true;p.name=name}else{if(H.players.length>=12){c.send({t:"full"});return}H.players.push({pid,name,total:0,last:0,on:true})}
+  try{await loadLib()}catch(e){$("setupErr").textContent="Impossible de charger le module réseau. Coupe ton bloqueur de pubs ou ton VPN et réessaie.";$("goSetup").disabled=false;return}
+  code=mkCode();joinChannel(code,()=>{$("goSetup").disabled=false;$("setupErr").textContent="";bcLobby();show("lobby")},st=>{$("setupErr").textContent="Connexion au serveur impossible ("+st+"). Réessaie.";$("goSetup").disabled=false})};
+function onToHost(p){if(!H)return;const pid=String(p.from||"").slice(0,12),d=p.m;if(!pid||!d||typeof d!=="object")return;
+  if(d.t==="hello"){const name=String(d.name||"Joueur").trim().slice(0,16)||"Joueur";let pl=H.players.find(x=>x.pid===pid),fresh=!pl||!pl.on;
+    if(pl){pl.on=true;pl.name=name}else{if(H.players.length>=12){chSend("all",{t:"full",pid});return}H.players.push({pid,name,total:0,last:0,on:true})}
     bcLobby();if(fresh)toast(name+" a rejoint la salle");return}
-  if(c.pid)hostRecv(c.pid,d)}
-function onConnClose(c){if(!H||!c.pid||conns[c.pid]!==c)return;delete conns[c.pid];const p=H.players.find(x=>x.pid===c.pid);if(p){p.on=false;toast(p.name+" s'est déconnecté")}bcLobby();if(H.phase==="collect")checkAll()}
+  const pl=H.players.find(x=>x.pid===pid);if(pl&&!pl.on){pl.on=true;bcLobby()}
+  hostRecv(pid,d)}
+function onLeave(pid){if(!H)return;const p=H.players.find(x=>x.pid===pid);if(!p||!p.on||pid===me.pid)return;
+  /* petit délai : un téléphone qui change d'appli revient souvent tout de suite */
+  setTimeout(()=>{if(!H||!ch)return;const st=ch.presenceState();if(st[pid]&&st[pid].length)return;p.on=false;toast(p.name+" s'est déconnecté");bcLobby();if(H.phase==="collect")checkAll()},6000)}
 function lobbyMsg(){return{t:"lobby",code,phase:H.phase,players:H.players.map(p=>({pid:p.pid,name:p.name,on:p.on,total:p.total})),info:`${H.cfg.rounds} manche${H.cfg.rounds>1?"s":""} · ${fmtT(H.cfg.dur)} · ${H.cfg.n} catégories${H.cfg.shuf?" qui changent":""}${H.cfg.hard?" · lettres difficiles":""} · réponses visibles ${H.cfg.rev} s`}}
 function bcLobby(){bc(lobbyMsg())}
+/* l'hôte renvoie l'état de la salle régulièrement, pour ceux qui auraient raté un message */
+setInterval(()=>{if(role==="host"&&H&&H.phase==="lobby")bcLobby()},5000);
 
 /* rejoindre */
+let joinOk=false,hi=null;
+function onAll(d){if(!d)return;if(d.t==="full"){if(d.pid===me.pid&&!joinOk){$("joinErr").textContent="La salle est pleine (12 joueurs).";$("goJoin").disabled=false;leave();show("join")}return}
+  if(d.t==="lobby"&&!d.players.some(p=>p.pid===me.pid))return;
+  if(d.t==="lobby"&&!joinOk){joinOk=true;clearInterval(hi);$("joinErr").textContent="";$("goJoin").disabled=false;show("lobby")}
+  handle(d)}
 $("goJoin").onclick=async()=>{unlockAudio();snd=true;const c=$("codeIn").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");me.name=$("nameB").value.trim().slice(0,16)||"Moi";ls.set("name",me.name);
   if(c.length<4){$("joinErr").textContent="Entre le code de la salle.";return}
-  $("joinErr").textContent="Connexion à la salle…";$("goJoin").disabled=true;
-  try{await loadPeer()}catch(e){$("joinErr").textContent="Impossible de charger le module réseau.";$("goJoin").disabled=false;return}
-  role="client";code=c;connectClient()};
-function connectClient(){let ok=false,tries=0,done=false;const t0=Date.now();
-  const fail=m=>{if(ok||done)return;done=true;$("joinErr").textContent=m;$("goJoin").disabled=false;try{peer&&peer.destroy()}catch(e){}peer=null;role=null};
-  const to=setTimeout(()=>fail("La salle ne répond pas. Vérifie le code, et que l'hôte a bien la page du jeu ouverte à l'écran."),45000);
-  const attempt=()=>{if(ok||done)return;tries++;
-    if(conn){try{conn.close()}catch(e){}}
-    conn=peer.connect(PFX+code,{reliable:true,serialization:"json"});const my=conn;let hi;
-    my.on("open",()=>{const hello=()=>{if(!ok&&conn===my)try{my.send({t:"hello",pid:me.pid,name:me.name})}catch(e){}};hello();hi=setInterval(()=>{if(ok)clearInterval(hi);else hello()},2500)});
-    my.on("data",d=>{if(conn!==my)return;if(d&&d.t==="full"){clearTimeout(to);fail("La salle est pleine (12 joueurs).");return}
-      if(d&&d.t==="lobby"&&!ok){ok=true;clearTimeout(to);clearInterval(hi);$("joinErr").textContent="";$("goJoin").disabled=false;show("lobby")}handle(d)});
-    my.on("close",()=>{clearInterval(hi);if(conn!==my)return;if(ok&&role==="client"){ok=false;done=false;toast("Connexion perdue, on se reconnecte…");setNet(false);setTimeout(()=>{if(role==="client")attempt()},1500)}});
-    /* si l'hôte ne répond pas, on retente une nouvelle connexion */
-    setTimeout(()=>{if(!ok&&!done&&conn===my&&!my.open)attempt()},8000)};
-  const start=()=>{peer=new Peer(PEEROPTS);
-    peer.on("open",attempt);
-    peer.on("disconnected",()=>{if(peer&&!peer.destroyed)try{peer.reconnect()}catch(e){}});
-    peer.on("error",e=>{if(e.type==="peer-unavailable"){if(Date.now()-t0<40000){$("joinErr").textContent="L'hôte est introuvable pour l'instant, on réessaie… (il doit avoir la page du jeu ouverte)";setTimeout(attempt,3000)}else{clearTimeout(to);fail("Aucune salle ouverte avec ce code.")}}
-      else if(!ok&&["network","server-error","socket-error","socket-closed"].includes(e.type)){try{peer.destroy()}catch(x){}setTimeout(()=>{if(!ok&&!done)start()},2000)}})};
-  start()}
+  $("joinErr").textContent="Chargement…";$("goJoin").disabled=true;
+  try{await loadLib()}catch(e){$("joinErr").textContent="Impossible de charger le module réseau. Coupe ton bloqueur de pubs ou ton VPN et réessaie.";$("goJoin").disabled=false;return}
+  try{ch&&sb&&sb.removeChannel(ch)}catch(e){}
+  role="client";code=c;joinOk=false;$("joinErr").textContent="Connexion au serveur…";
+  joinChannel(c,()=>{$("joinErr").textContent="Recherche de la salle "+c+"…";const t0=Date.now();const hello=()=>{if(joinOk){clearInterval(hi);return}
+      if(Date.now()-t0>30000){clearInterval(hi);$("joinErr").textContent="Aucune salle ne répond avec ce code. Vérifie le code et que l'hôte a la page du jeu ouverte.";$("goJoin").disabled=false;try{sb.removeChannel(ch)}catch(e){}ch=null;role=null;return}
+      chSend("toHost",{from:me.pid,m:{t:"hello",name:me.name}})};hello();clearInterval(hi);hi=setInterval(hello,2000)},
+    st=>{$("joinErr").textContent="Connexion au serveur impossible ("+st+"). Change de réseau ou coupe ton VPN.";$("goJoin").disabled=false;role=null})};
 
 /* invitations */
 function inviteLink(){return location.origin+location.pathname+"?salle="+code}
@@ -503,9 +497,9 @@ $("fields").addEventListener("input",e=>{const i=+e.target.id.slice(1),ok=valid(
 $("fields").addEventListener("keydown",e=>{if(e.key==="Enter"){const n=$("f"+(+e.target.id.slice(1)+1));n?n.focus():e.target.blur()}});
 $("stopB").onclick=()=>{buzz(200);send({t:"stop"});endLocal(me.name)};
 function onStop(by){if(scr==="draw"){L.pending=by;return}if(scr==="play")endLocal(by);else if(scr==="collect")$("stopBy").textContent=by?`✋ ${by} a dit STOP !`:"⏰ Temps écoulé !"}
-function endLocal(by){if(L.ended)return;L.ended=true;clearInterval(tPlay);document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
+function endLocal(by){if(L.ended)return;L.ended=true;const kk=L.k;clearInterval(tPlay);document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
   const ans=L.cats.map((c,i)=>($("f"+i)||{}).value||"");beep(330,.35);buzz([100,60,100]);
-  $("stopBy").textContent=by===me.name?"Tu as dit STOP !":by?`✋ ${by} a dit STOP !`:"⏰ Temps écoulé !";show("collect");send({t:"answers",k:L.k,ans})}
+  $("stopBy").textContent=by===me.name?"Tu as dit STOP !":by?`✋ ${by} a dit STOP !`:"⏰ Temps écoulé !";show("collect");send({t:"answers",k:kk,ans});if(role==="client")setTimeout(()=>send({t:"answers",k:kk,ans}),1500)}
 
 /* ---------- révélation ---------- */
 function renderReveal(m){const fresh=scr!=="reveal"||L.rk!==m.k;L.rk=m.k;if(role==="client"||role==="solo")P.players=P.players.length?P.players:m.rows;

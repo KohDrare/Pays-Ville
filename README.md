@@ -12,4 +12,4 @@ Jeu du Petit Bac (« pays ville ») en ligne, pour téléphone, sans compte.
 - Points automatiques : 10 pour une réponse unique, 5 si quelqu'un a mis la même chose, 0 si faux ou vide. L'hôte peut corriger en touchant un badge.
 
 ## Technique
-Un seul fichier `index.html`. Les téléphones se connectent en pair à pair (WebRTC via PeerJS) : pas de serveur à héberger, pas de compte. L'hôte doit garder la page ouverte pendant la partie.
+Un seul fichier `index.html`. Les messages de la salle passent par Supabase Realtime (websocket), aucun compte joueur. L'hôte doit garder la page ouverte pendant la partie.
