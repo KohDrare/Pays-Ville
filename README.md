@@ -8,8 +8,8 @@ Jeu du Petit Bac (« pays ville ») en ligne, pour téléphone, sans compte.
 - Un joueur crée une salle et partage le code ou le lien d'invitation.
 - Les autres rejoignent avec leur pseudo (jusqu'à 12 joueurs).
 - La même lettre tombe sur tous les téléphones, le chrono démarre, le premier qui touche STOP arrête la manche pour tout le monde.
-- Les réponses de chacun s'affichent quelques secondes (10 s par défaut), puis le classement avec les points gagnés et les montées/descentes.
-- Points automatiques : 10 pour une réponse unique, 5 si quelqu'un a mis la même chose, 0 si faux ou vide. L'hôte peut corriger en touchant un badge.
+- Fiche par joueur : tout le monde vote 👍 ou 👎 sur chaque réponse, la majorité décide. L'hôte passe au joueur suivant avec « Changer de joueur ».
+- Points automatiques d'après le vote : 10 pour une réponse validée unique, 5 si quelqu'un d'autre a la même, 0 si refusée ou vide. L'hôte peut forcer les points.
 
 ## Technique
 Un seul fichier `index.html`. Les messages de la salle passent par Supabase Realtime (websocket), aucun compte joueur. L'hôte doit garder la page ouverte pendant la partie.

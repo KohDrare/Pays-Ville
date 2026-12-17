@@ -97,7 +97,7 @@ input[type=text]{width:100%;min-height:48px;border-radius:14px;border:2px solid 
     <div class="opt"><h3>Temps par manche</h3><div class="seg" id="segD"></div></div>
     <div class="opt"><h3>Nombre de manches</h3><div class="seg" id="segR"></div></div>
     <div class="opt"><h3>Catégories par manche</h3><div class="seg" id="segN"></div></div>
-    <div class="opt" id="optV"><h3>Temps pour voir les réponses</h3><div class="seg" id="segV"></div></div>
+    <div class="opt" id="optV" hidden><h3>Temps pour voir les réponses</h3><div class="seg" id="segV"></div></div>
     <div class="opt">
       <div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">Catégories <span class="mut" id="catCnt"></span></h3><button class="chip" id="rndCats">🎲 Au hasard</button></div>
       <div class="chips" id="pick"></div>
@@ -224,15 +224,21 @@ input[type=text]{width:100%;min-height:48px;border-radius:14px;border:2px solid 
 .pt{min-width:46px;min-height:36px;border-radius:10px;font:800 15px Rubik;display:grid;place-items:center;color:#fff;padding:0 8px}
 button.pt{min-height:36px}
 .p10{background:var(--ok)}.p5{background:var(--mid)}.p0{background:var(--hot)}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cat .a{font:700 20px Inter;margin:4px 0;overflow-wrap:anywhere}.cat .a.no{color:var(--mut);font-weight:400;font-style:italic}.cat .a.bad{text-decoration:line-through;text-decoration-color:var(--hot);opacity:.7}
+.warn{display:block;color:var(--hot);font-size:13px;font-weight:600}.dupn{display:block;color:var(--mid);font-size:13px;font-weight:700}
+.vt{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.vt button{min-height:44px;padding:0 14px;background:var(--line);color:var(--ink);font-size:15px;border-radius:12px}
+.vt button.on.yes{background:var(--ok);color:#fff}.vt button.on.no{background:var(--hot);color:#fff}.vt .cnt{margin-left:auto;font-size:13px;color:var(--mut);font-weight:700}
+#reveal .tot{display:flex;justify-content:space-between;align-items:center;background:var(--acc);color:#0d1b52;border-radius:18px;padding:14px 18px;margin:12px 0}#reveal .tot b{font:800 30px Rubik}
 .ctl{position:sticky;bottom:0;background:var(--bg);padding:10px 0 max(12px,env(safe-area-inset-bottom));display:grid;grid-template-columns:auto 1fr;gap:10px}
 </style>
 <section id="reveal" class="scr">
-  <div class="bar"><div class="hd"><div id="rvL">A</div><div><div id="rvT">Les réponses</div><div id="rvSub" style="opacity:.8;font-size:13px"></div></div><div id="rvCd">10<small>sec</small></div></div><div class="trk2"><div id="rvBar"></div></div></div>
+  <div class="bar"><div class="hd"><div id="rvL">A</div><span id="rvAv" class="dot" style="width:34px;height:34px;display:grid;place-items:center;color:#fff;font:800 16px Rubik"></span><div style="min-width:0"><div id="rvT" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Les réponses</div><div id="rvSub" style="opacity:.8;font-size:13px"></div></div><div id="rvCd">10<small>sec</small></div></div><div class="trk2"><div id="rvBar"></div></div></div>
   <div class="wrap" style="padding-top:6px">
     <div id="rvBan"></div>
     <div id="rvList"></div>
     <p class="mut" id="rvHint" style="color:#fff;opacity:.85;text-align:center"></p>
-    <div class="ctl" id="rvCtl"><button class="b2" id="plus10">+10 s</button><button class="b1" id="skipRv">Voir les scores →</button></div>
+    <div class="ctl" id="rvCtl"><button class="b2" id="prevSh">←</button><button class="b1" id="nextSh">Changer de joueur →</button></div>
   </div>
 </section>
 
@@ -305,7 +311,7 @@ button.pt{min-height:36px}
     <p style="margin:0"><b>1. La salle.</b> Un joueur crée la salle et partage le code ou le lien. Les autres rejoignent avec leur pseudo, sans compte.</p>
     <p style="margin:0"><b>2. La lettre.</b> L'hôte lance la manche : la même lettre tombe sur tous les téléphones en même temps.</p>
     <p style="margin:0"><b>3. Le chrono.</b> Remplis chaque catégorie avec un mot qui commence par la lettre. Le premier qui a fini touche STOP : la manche s'arrête pour tout le monde.</p>
-    <p style="margin:0"><b>4. Les réponses.</b> Tout le monde voit les réponses de chacun pendant quelques secondes. Réponse unique : 10 points. Même réponse qu'un autre : 5. Fausse ou vide : 0. L'hôte peut corriger un point en touchant le badge.</p>
+    <p style="margin:0"><b>4. Les fiches.</b> On passe les joueurs un par un : leur fiche montre toutes leurs réponses. Tout le monde vote 👍 ou 👎 sur chaque réponse, la majorité décide. Réponse validée unique : 10 points. Même réponse validée qu'un autre : 5. Refusée ou vide : 0. L'hôte peut forcer les points et passe au joueur suivant.</p>
     <p style="margin:0"><b>5. Le classement.</b> Après chaque manche, le classement s'affiche avec les points gagnés. Podium à la fin.</p>
   </div>
 </div></section>
@@ -450,28 +456,41 @@ function newRound(){H.k++;H.L=pickLetter();H.cats=pickCats();H.answers={};H.stop
   bc({t:"round",k:H.k,rounds:H.cfg.rounds,L:H.L,cats:H.cats,dur:H.cfg.dur})}
 function hostRecv(pid,m){if(!H)return;const p=H.players.find(x=>x.pid===pid);if(!p)return;
   if(m.t==="stop"){if(H.phase!=="play")return;H.phase="collect";H.stopBy=m.auto?null:p.name;bc({t:"stop",by:H.stopBy});clearTimeout(H.ct);H.ct=setTimeout(finalize,4000);checkAll()}
+  else if(m.t==="vote"&&H.phase==="vote"&&m.k===H.k&&m.j===H.sheet&&p.inRound){const kk=m.j+"-"+m.i;if(!H.rows[m.j]||!H.cats[m.i])return;(H.votes[kk]=H.votes[kk]||{})[pid]=m.v?1:0;bcSheet()}
   else if(m.t==="answers"&&m.k===H.k){H.answers[pid]=(Array.isArray(m.ans)?m.ans:[]).slice(0,20).map(a=>String(a||"").slice(0,40));if(H.phase==="collect")checkAll()}}
 function checkAll(){if(H.players.filter(p=>p.on&&p.inRound).every(p=>H.answers[p.pid]))finalize()}
-function finalize(){if(!H||H.phase!=="collect")return;clearTimeout(H.ct);H.phase="reveal";
-  const rows=H.players.filter(p=>p.inRound).map(p=>({pid:p.pid,name:p.name,ans:H.cats.map((c,i)=>(H.answers[p.pid]||[])[i]||""),pts:[]}));
-  H.cats.forEach((c,i)=>{const keys=rows.map(r=>valid(r.ans[i],H.L)?key(r.ans[i]):null);rows.forEach((r,j)=>{r.pts[i]=keys[j]?(keys.filter(x=>x===keys[j]).length>1?5:10):0})});
-  H.rows=rows;H.revLeft=H.cfg.rev;bcReveal();clearInterval(H.rt);H.rt=setInterval(()=>{H.revLeft--;if(H.revLeft<=0){clearInterval(H.rt);applyScores()}},1000)}
-function bcReveal(){bc({t:"reveal",k:H.k,rounds:H.cfg.rounds,L:H.L,cats:H.cats,rows:H.rows,sec:H.revLeft,stopBy:H.stopBy})}
+function finalize(){if(!H||H.phase!=="collect")return;clearTimeout(H.ct);H.phase="vote";
+  H.rows=H.players.filter(p=>p.inRound).map(p=>({pid:p.pid,name:p.name,ans:H.cats.map((c,i)=>String((H.answers[p.pid]||[])[i]||"").trim()),pts:[]}));
+  H.votes={};H.ovr={};H.sheet=0;bcSheet()}
+/* validité d'une réponse : vote à la majorité, chaque joueur vote « auto » tant qu'il n'a pas touché */
+function voters(){return H.players.filter(p=>p.on&&p.inRound)}
+function tally(j,i){const r=H.rows[j],a=r.ans[i],auto=valid(a,H.L);if(!a)return{auto:false,ok:false,yes:0,no:0,cast:{}};
+  const cast=H.votes[j+"-"+i]||{};let yes=0,no=0;voters().forEach(p=>{const v=p.pid in cast?cast[p.pid]:(auto?1:0);v?yes++:no++});
+  return{auto,ok:yes>no||(yes===no&&auto),yes,no,cast}}
+function computePts(){const ok=H.rows.map((r,j)=>H.cats.map((c,i)=>tally(j,i).ok));
+  H.rows.forEach((r,j)=>{r.pts=H.cats.map((c,i)=>{const o=H.ovr[j+"-"+i];if(o!==undefined)return o;if(!ok[j][i])return 0;const k=key(r.ans[i]);return H.rows.filter((x,m)=>ok[m][i]&&key(x.ans[i])===k).length>1?5:10})})}
+function bcSheet(){computePts();const j=H.sheet,r=H.rows[j];
+  const items=H.cats.map((c,i)=>{const t=tally(j,i),k=key(r.ans[i]);return{cat:c,ans:r.ans[i],auto:t.auto,ok:t.ok,yes:t.yes,no:t.no,cast:t.cast,pts:r.pts[i],forced:H.ovr[j+"-"+i]!==undefined,
+    dup:r.ans[i]?H.rows.filter((x,m)=>m!==j&&x.ans[i]&&key(x.ans[i])===k).map(x=>x.name):[]}});
+  const tot=r.pts.reduce((a,b)=>a+b,0);
+  bc({t:"sheet",k:H.k,rounds:H.cfg.rounds,L:H.L,j,n:H.rows.length,pid:r.pid,name:r.name,items,tot,stopBy:H.stopBy,voters:voters().length})}
 function rankOf(list){const s=list.slice().sort((a,b)=>b.total-a.total);return pid=>s.findIndex(p=>p.pid===pid)+1}
-function applyScores(){if(!H||H.phase!=="reveal")return;clearInterval(H.rt);H.phase="scores";const before=rankOf(H.players);
+function applyScores(){if(!H||H.phase!=="vote")return;computePts();H.phase="scores";const before=rankOf(H.players);
   H.players.forEach(p=>{p.prev=before(p.pid);const r=H.rows.find(x=>x.pid===p.pid);p.last=r?r.pts.reduce((a,b)=>a+b,0):0;p.total+=p.last});
   bcScores()}
 function bcScores(){const s=H.players.slice().sort((a,b)=>b.total-a.total);bc({t:"scores",k:H.k,rounds:H.cfg.rounds,final:H.k+1>=H.cfg.rounds,players:s.map(p=>({pid:p.pid,name:p.name,total:p.total,last:p.last,prev:p.prev,on:p.on}))})}
 /* corrections manuelles de l'hôte */
 $("scList").addEventListener("click",e=>{const b=e.target.closest("button[data-adj]");if(!b||!H||H.phase!=="scores")return;const p=H.players.find(x=>x.pid===b.dataset.pid);if(!p)return;const v=+b.dataset.adj;p.total=Math.max(0,p.total+v);p.last+=v;bcScores()});
 $("editPts").onclick=()=>{const l=$("scList");l.classList.toggle("edit");$("editPts").textContent=l.classList.contains("edit")?"✓ Terminé":"✏️ Modifier les points"};
-$("backRv").onclick=()=>{if(!H||H.phase!=="scores"||!H.rows)return;H.players.forEach(p=>{if(H.rows.some(r=>r.pid===p.pid)){p.total-=p.last;p.last=0}});H.phase="reveal";H.revLeft=Math.max(30,H.cfg.rev);bcReveal();clearInterval(H.rt);H.rt=setInterval(()=>{H.revLeft--;if(H.revLeft<=0){clearInterval(H.rt);applyScores()}},1000)};
+$("backRv").onclick=()=>{if(!H||H.phase!=="scores"||!H.rows)return;H.players.forEach(p=>{if(H.rows.some(r=>r.pid===p.pid)){p.total-=p.last;p.last=0}});H.phase="vote";H.sheet=0;bcSheet()};
 $("fixEnd").onclick=()=>{if(!H||H.phase!=="end")return;H.phase="scores";bcScores()};
 $("nextB").onclick=()=>{if(!H||H.phase!=="scores")return;if(H.k+1>=H.cfg.rounds){H.phase="end";const s=H.players.slice().sort((a,b)=>b.total-a.total);bc({t:"end",players:s.map(p=>({pid:p.pid,name:p.name,total:p.total}))})}else newRound()};
 $("again").onclick=()=>{if(!H)return;H.players.forEach(p=>{p.total=0;p.last=0});H.k=-1;H.used=[];newRound()};
-$("plus10").onclick=()=>{if(H&&H.phase==="reveal"){H.revLeft+=10;bcReveal()}};
-$("skipRv").onclick=()=>{if(H&&H.phase==="reveal"){H.revLeft=0;applyScores()}};
-$("rvList").addEventListener("click",e=>{const b=e.target.closest("button[data-r]");if(!b||!H||H.phase!=="reveal")return;const r=H.rows[+b.dataset.r],i=+b.dataset.i;r.pts[i]=r.pts[i]===10?5:r.pts[i]===5?0:10;bcReveal()});
+$("prevSh").onclick=()=>{if(H&&H.phase==="vote"&&H.sheet>0){H.sheet--;bcSheet()}};
+$("nextSh").onclick=()=>{if(!H||H.phase!=="vote")return;if(H.sheet+1<H.rows.length){H.sheet++;bcSheet()}else applyScores()};
+$("rvList").addEventListener("click",e=>{const v=e.target.closest("button[data-v]");if(v){send({t:"vote",k:L.k,j:L.sheet,i:+v.dataset.i,v:+v.dataset.v});return}
+  const b=e.target.closest("button[data-o]");if(!b||!H||H.phase!=="vote")return;const kk=H.sheet+"-"+b.dataset.o,o=H.ovr[kk];
+  if(o===undefined)H.ovr[kk]=10;else if(o===10)H.ovr[kk]=5;else if(o===5)H.ovr[kk]=0;else delete H.ovr[kk];bcSheet()});
 
 /* ---------- validation ---------- */
 function norm(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toUpperCase()}
@@ -485,7 +504,7 @@ function handle(m){if(!m||typeof m!=="object")return;
   case "lobby":P.players=m.players||[];code=m.code||code;renderLobby(m);if(["home","join","setup"].includes(scr))show("lobby");break;
   case "round":startDraw(m);break;
   case "stop":onStop(m.by);break;
-  case "reveal":renderReveal(m);break;
+  case "sheet":renderSheet(m);break;
   case "scores":renderScores(m);break;
   case "end":renderEnd(m);break;}}
 
@@ -514,15 +533,21 @@ function endLocal(by){if(L.ended)return;L.ended=true;const kk=L.k;clearInterval(
   $("stopBy").textContent=by===me.name?"Tu as dit STOP !":by?`✋ ${by} a dit STOP !`:"⏰ Temps écoulé !";show("collect");send({t:"answers",k:kk,ans});if(role==="client")setTimeout(()=>send({t:"answers",k:kk,ans}),1500)}
 
 /* ---------- révélation ---------- */
-function renderReveal(m){const fresh=scr!=="reveal"||L.rk!==m.k;L.rk=m.k;if(role==="client"||role==="solo")P.players=P.players.length?P.players:m.rows;
+function renderSheet(m){const fresh=scr!=="reveal"||L.rk!==m.k||L.sheet!==m.j;L.rk=m.k;L.sheet=m.j;L.k=m.k;
   $("rvL").textContent=m.L;$("rvSub").textContent=`Manche ${m.k+1} / ${m.rounds}`;
-  $("rvBan").innerHTML=m.stopBy?`<div class="ban">✋ STOP lancé par ${esc(m.stopBy)}</div>`:"";
+  $("rvAv").style.background=colorOf(m.pid);$("rvAv").innerHTML=initial(m.name);
+  $("rvT").textContent=m.pid===me.pid?"Ta fiche":(/^[aeiouyhàâéèêîôûAEIOUYHÉÈÊÎÔ]/.test(m.name)?"Fiche d'":"Fiche de ")+m.name;$("rvCd").innerHTML=`${m.j+1}/${m.n}<small>joueurs</small>`;$("rvBar").style.width=((m.j+1)/m.n*100)+"%";
+  $("rvBan").innerHTML=m.stopBy&&m.j===0?`<div class="ban">✋ STOP lancé par ${esc(m.stopBy)}</div>`:"";
   const host=role==="host";
-  $("rvList").innerHTML=m.cats.map((c,i)=>`<div class="cat"><h3>${esc(c)}</h3>${m.rows.map((r,j)=>{const a=r.ans[i].trim(),p=r.pts[i],cls=!a?"no":p===0?"bad":"";const badge=host?`<button class="pt p${p}" data-r="${j}" data-i="${i}" aria-label="Changer les points">${p}</button>`:`<span class="pt p${p}">${p}</span>`;
-    return`<div class="ln ${r.pid===me.pid?"me":""}"><span class="who"><span class="dot" style="background:${colorOf(r.pid)}"></span>${esc(r.name)}</span><span class="a ${cls}">${a?esc(a):"—"}</span>${badge}</div>`}).join("")}</div>`).join("");
-  $("rvHint").textContent=host?"Touche un badge pour corriger les points (10 → 5 → 0).":"";
-  $("rvCtl").style.display=host?"":"none";
-  clearInterval(tRev);let left=m.sec,tot=Math.max(m.sec,1);const draw=()=>{$("rvCd").innerHTML=`${Math.max(left,0)}<small>sec</small>`;$("rvBar").style.width=Math.max(0,left/tot*100)+"%"};draw();tRev=setInterval(()=>{left--;draw();if(left<=0)clearInterval(tRev)},1000);
+  $("rvList").innerHTML=m.items.map((it,i)=>{const mine=it.cast&&me.pid in it.cast?it.cast[me.pid]:(it.auto?1:0);
+    const badge=host?`<button class="pt p${it.pts}" data-o="${i}" aria-label="Forcer les points">${it.pts}${it.forced?"✎":""}</button>`:`<span class="pt p${it.pts}">${it.pts}${it.forced?"✎":""}</span>`;
+    const why=!it.ans?"":!it.auto?`<span class="warn">Ne commence pas par ${esc(m.L)}</span>`:"";
+    const dup=it.dup.length?`<span class="dupn">= aussi mis par ${esc(it.dup.join(", "))}</span>`:"";
+    return`<div class="cat"><div class="ch"><h3>${esc(it.cat)}</h3>${badge}</div><div class="a ${it.ans?(it.ok?"":"bad"):"no"}">${it.ans?esc(it.ans):"vide"}</div>${why}${dup}
+      ${it.ans?`<div class="vt"><button data-v="1" data-i="${i}" class="${mine?"on yes":""}" aria-label="Valide">👍 Valide</button><button data-v="0" data-i="${i}" class="${mine?"":"on no"}" aria-label="Refusée">👎 Refusée</button><span class="cnt">${it.yes} 👍 · ${it.no} 👎</span></div>`:""}</div>`}).join("")
+    +`<div class="tot"><span style="font-weight:700">Total de la fiche</span><b>${m.tot}</b></div>`;
+  $("rvHint").textContent=host?"Les votes décident si une réponse est valide. Touche les points d'une catégorie pour les forcer (10 → 5 → 0 → auto).":"Vote 👍 ou 👎 sur chaque réponse. L'hôte passe au joueur suivant.";
+  $("rvCtl").style.display=host?"":"none";$("prevSh").disabled=m.j===0;$("nextSh").textContent=m.j+1<m.n?"Changer de joueur →":"Voir les scores →";
   if(fresh){show("reveal");beep(600,.1)}}
 
 /* ---------- scores ---------- */
