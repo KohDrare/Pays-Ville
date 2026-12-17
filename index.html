@@ -247,11 +247,16 @@ button.pt{min-height:36px}
 .rk .tot{text-align:right;font:800 26px Rubik}
 .rk .tot small{display:block;font:700 13px Inter;color:var(--ok)}
 .rk.me{outline:3px solid var(--acc)}
+.rk .adj{display:none;grid-column:1/-1;gap:8px;justify-content:flex-end}
+#scList.edit .rk .adj{display:flex}
+.rk .adj button{min-height:44px;min-width:52px;padding:0 10px;background:var(--line);color:var(--ink);font-size:16px}
+.hostbar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .up{color:var(--ok)}.dn{color:var(--hot)}
 </style>
 <section id="scores" class="scr"><div class="wrap">
   <div class="top"><h2 style="font-size:28px" id="scT">Classement</h2><span class="pill" id="scSub"></span></div>
   <div id="scList"></div>
+  <div class="hostbar" id="scHost"><button class="b2" id="backRv">← Revoir les réponses</button><button class="b2" id="editPts">✏️ Modifier les points</button></div>
   <button class="b1 wide" id="nextB" style="margin-top:12px">Manche suivante</button>
   <p id="scWait" style="text-align:center;opacity:.85;margin-top:16px;display:none">L'hôte va lancer la suite…</p>
 </div></section>
@@ -274,6 +279,7 @@ button.pt{min-height:36px}
   <div id="endList"></div>
   <div class="col" style="margin-top:16px">
     <button class="b1 wide" id="again">Rejouer avec la même salle</button>
+    <button class="b2" id="fixEnd">✏️ Corriger les points</button>
     <button class="b2" id="leave2">Quitter</button>
   </div>
   <p id="endWait" style="text-align:center;opacity:.85;display:none">L'hôte peut relancer une partie.</p>
@@ -454,7 +460,13 @@ function bcReveal(){bc({t:"reveal",k:H.k,rounds:H.cfg.rounds,L:H.L,cats:H.cats,r
 function rankOf(list){const s=list.slice().sort((a,b)=>b.total-a.total);return pid=>s.findIndex(p=>p.pid===pid)+1}
 function applyScores(){if(!H||H.phase!=="reveal")return;clearInterval(H.rt);H.phase="scores";const before=rankOf(H.players);
   H.players.forEach(p=>{p.prev=before(p.pid);const r=H.rows.find(x=>x.pid===p.pid);p.last=r?r.pts.reduce((a,b)=>a+b,0):0;p.total+=p.last});
-  const s=H.players.slice().sort((a,b)=>b.total-a.total);bc({t:"scores",k:H.k,rounds:H.cfg.rounds,final:H.k+1>=H.cfg.rounds,players:s.map(p=>({pid:p.pid,name:p.name,total:p.total,last:p.last,prev:p.prev,on:p.on}))})}
+  bcScores()}
+function bcScores(){const s=H.players.slice().sort((a,b)=>b.total-a.total);bc({t:"scores",k:H.k,rounds:H.cfg.rounds,final:H.k+1>=H.cfg.rounds,players:s.map(p=>({pid:p.pid,name:p.name,total:p.total,last:p.last,prev:p.prev,on:p.on}))})}
+/* corrections manuelles de l'hôte */
+$("scList").addEventListener("click",e=>{const b=e.target.closest("button[data-adj]");if(!b||!H||H.phase!=="scores")return;const p=H.players.find(x=>x.pid===b.dataset.pid);if(!p)return;const v=+b.dataset.adj;p.total=Math.max(0,p.total+v);p.last+=v;bcScores()});
+$("editPts").onclick=()=>{const l=$("scList");l.classList.toggle("edit");$("editPts").textContent=l.classList.contains("edit")?"✓ Terminé":"✏️ Modifier les points"};
+$("backRv").onclick=()=>{if(!H||H.phase!=="scores"||!H.rows)return;H.players.forEach(p=>{if(H.rows.some(r=>r.pid===p.pid)){p.total-=p.last;p.last=0}});H.phase="reveal";H.revLeft=Math.max(30,H.cfg.rev);bcReveal();clearInterval(H.rt);H.rt=setInterval(()=>{H.revLeft--;if(H.revLeft<=0){clearInterval(H.rt);applyScores()}},1000)};
+$("fixEnd").onclick=()=>{if(!H||H.phase!=="end")return;H.phase="scores";bcScores()};
 $("nextB").onclick=()=>{if(!H||H.phase!=="scores")return;if(H.k+1>=H.cfg.rounds){H.phase="end";const s=H.players.slice().sort((a,b)=>b.total-a.total);bc({t:"end",players:s.map(p=>({pid:p.pid,name:p.name,total:p.total}))})}else newRound()};
 $("again").onclick=()=>{if(!H)return;H.players.forEach(p=>{p.total=0;p.last=0});H.k=-1;H.used=[];newRound()};
 $("plus10").onclick=()=>{if(H&&H.phase==="reveal"){H.revLeft+=10;bcReveal()}};
@@ -514,16 +526,16 @@ function renderReveal(m){const fresh=scr!=="reveal"||L.rk!==m.k;L.rk=m.k;if(role
   if(fresh){show("reveal");beep(600,.1)}}
 
 /* ---------- scores ---------- */
-function rkHTML(players,withLast){return players.map((p,i)=>{const mv=withLast&&p.prev?p.prev-(i+1):0;return`<div class="rk ${p.pid===me.pid?"me":""}" style="animation-delay:${i*.08}s"><span class="n">${i+1}</span><span class="av" style="background:${colorOf(p.pid)}">${initial(p.name)}</span><span class="nm">${esc(p.name)}<small>${withLast?(mv>0?`<span class="up">▲ ${mv}</span>`:mv<0?`<span class="dn">▼ ${-mv}</span>`:"="):""}${p.on===false?" · déconnecté":""}</small></span><span class="tot">${p.total}${withLast?`<small>+${p.last}</small>`:""}</span></div>`}).join("")}
+function rkHTML(players,withLast){return players.map((p,i)=>{const mv=withLast&&p.prev?p.prev-(i+1):0;return`<div class="rk ${p.pid===me.pid?"me":""}" style="animation-delay:${i*.08}s"><span class="n">${i+1}</span><span class="av" style="background:${colorOf(p.pid)}">${initial(p.name)}</span><span class="nm">${esc(p.name)}<small>${withLast?(mv>0?`<span class="up">▲ ${mv}</span>`:mv<0?`<span class="dn">▼ ${-mv}</span>`:"="):""}${p.on===false?" · déconnecté":""}</small></span><span class="tot">${p.total}${withLast?`<small>${p.last<0?"":"+"}${p.last}</small>`:""}</span>${withLast&&role==="host"?`<span class="adj"><button data-adj="-5" data-pid="${esc(p.pid)}" aria-label="Retirer 5 points">−5</button><button data-adj="-1" data-pid="${esc(p.pid)}" aria-label="Retirer 1 point">−1</button><button data-adj="1" data-pid="${esc(p.pid)}" aria-label="Ajouter 1 point">+1</button><button data-adj="5" data-pid="${esc(p.pid)}" aria-label="Ajouter 5 points">+5</button></span>`:""}</div>`}).join("")}
 function renderScores(m){clearInterval(tRev);$("scT").textContent=m.final?"Classement final":"Classement";$("scSub").textContent=`Manche ${m.k+1} / ${m.rounds}`;
-  $("scList").innerHTML=rkHTML(m.players,true);const host=role!=="client";$("nextB").style.display=host?"":"none";$("scWait").style.display=host?"none":"";$("nextB").textContent=m.final?"Voir le podium 🏆":"Manche suivante";
-  const meIdx=m.players.findIndex(p=>p.pid===me.pid);show("scores");if(meIdx===0&&m.players.length>1)buzz([60,40,60]);beep(700,.1)}
+  $("scList").innerHTML=rkHTML(m.players,true);const host=role!=="client";$("nextB").style.display=host?"":"none";$("scHost").style.display=role==="host"?"":"none";$("scWait").style.display=host?"none":"";$("nextB").textContent=m.final?"Voir le podium 🏆":"Manche suivante";
+  const meIdx=m.players.findIndex(p=>p.pid===me.pid);if(scr==="scores"){$("scList").querySelectorAll(".rk").forEach(r=>r.style.animation="none");return}$("scList").classList.remove("edit");$("editPts").textContent="✏️ Modifier les points";show("scores");if(meIdx===0&&m.players.length>1)buzz([60,40,60]);beep(700,.1)}
 function renderEnd(m){const p=m.players,o=[p[1],p[0],p[2]],h=[140,190,110];
   $("pod").innerHTML=o.map((x,i)=>x?`<div class="pc"><div class="av" style="background:${colorOf(x.pid)}">${initial(x.name)}</div><div class="nm">${esc(x.name)}</div><div class="sc">${x.total}</div><div class="blk" style="height:${p.length===1&&i!==1?0:h[i]}px">${[2,1,3][i]}</div></div>`:"<div></div>").join("");
   $("endList").innerHTML=p.length>3?rkHTML(p.slice(3),false).replace(/<span class="n">(\d+)<\/span>/g,(s,n)=>`<span class="n">${+n+3}</span>`):"";
   const mi=p.findIndex(x=>x.pid===me.pid);$("endSub").textContent=mi===0?(p.length>1?"🏆 Tu as gagné !":"Ton score : "+p[0].total):`Tu finis ${mi+1}e avec ${p[mi]?p[mi].total:0} points`;
   if(role==="solo"){const best=ls.get("best",0),t=p[0].total;if(t>best){ls.set("best",t);$("endSub").textContent+=" · nouveau record !"}else if(best)$("endSub").textContent+=` · record : ${best}`}
-  const host=role!=="client";$("again").style.display=host?"":"none";$("endWait").style.display=host?"none":"";show("end");beep(660,.1);setTimeout(()=>beep(990,.25),140)}
+  const host=role!=="client";$("again").style.display=host?"":"none";$("fixEnd").style.display=role==="host"?"":"none";$("endWait").style.display=host?"none":"";show("end");beep(660,.1);setTimeout(()=>beep(990,.25),140)}
 
 /* ---------- lien d'invitation ---------- */
 const q=new URLSearchParams(location.search).get("salle");
