@@ -144,6 +144,7 @@ input[type=text]{width:100%;min-height:48px;border-radius:14px;border:2px solid 
     <h3 style="font-size:18px">Joueurs <span class="mut" id="pCount"></span></h3>
     <div class="plist" id="plist"></div>
     <p class="mut" id="lobbyInfo" style="margin:12px 0 0"></p>
+    <p class="mut" id="hostTip" style="margin:8px 0 0;font-weight:600">Après avoir envoyé le lien, reviens sur cette page et garde-la à l'écran : c'est ton téléphone qui fait tourner la salle.</p>
   </div>
   <button class="b1 wide" id="startGame" style="margin-top:16px">Lancer la partie</button>
   <p id="waitHost" style="text-align:center;opacity:.85;margin-top:16px;display:none">En attente que l'hôte lance la partie…</p>
@@ -373,7 +374,8 @@ $("newCatB").onkeydown=e=>{if(e.key==="Enter")$("addCatB").click()};
 
 /* ---------- réseau (PeerJS, pair à pair, sans compte) ---------- */
 function loadPeer(){if(window.Peer)return Promise.resolve();return new Promise((res,rej)=>{const urls=["https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js","https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"];let i=0;const t=()=>{if(i>=urls.length)return rej(new Error("lib"));const s=document.createElement("script");s.src=urls[i++];s.onload=()=>res();s.onerror=t;document.head.appendChild(s)};t()})}
-const PEEROPTS={debug:0,config:{iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]}};
+const PEEROPTS={debug:0,config:{iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"},{urls:"stun:openrelay.metered.ca:80"},
+  {urls:["turn:openrelay.metered.ca:80","turn:openrelay.metered.ca:443","turn:openrelay.metered.ca:443?transport=tcp","turns:openrelay.metered.ca:443"],username:"openrelayproject",credential:"openrelayproject"}]}};
 function mkCode(){let s="";for(let i=0;i<5;i++)s+=rnd(CODEABC.split(""));return s}
 function send(m){if(role==="client"){try{conn&&conn.open&&conn.send(m)}catch(e){}}else hostRecv(me.pid,m)}
 function bc(m){if(role==="host")for(const pid in conns){const c=conns[pid];try{c.open&&c.send(m)}catch(e){}}handle(m)}
@@ -387,17 +389,23 @@ $("goSetup").onclick=async()=>{unlockAudio();snd=draft.snd;me.name=$("nameA").va
   $("goSetup").disabled=true;$("setupErr").textContent="Création de la salle…";
   try{await loadPeer()}catch(e){$("setupErr").textContent="Impossible de charger le module réseau. Vérifie ta connexion.";$("goSetup").disabled=false;return}
   openHostPeer()};
-function openHostPeer(tries=0){code=mkCode();peer=new Peer(PFX+code,PEEROPTS);
-  peer.on("open",()=>{$("goSetup").disabled=false;bcLobby();show("lobby")});
-  peer.on("error",e=>{if(e.type==="unavailable-id"&&tries<4){peer.destroy();openHostPeer(tries+1);return}
-    if(scr==="setup"){$("setupErr").textContent="Connexion impossible au serveur de salles ("+e.type+"). Réessaie.";$("goSetup").disabled=false}else if(e.type!=="peer-unavailable")toast("Souci réseau : "+e.type)});
-  peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}});
+function openHostPeer(tries=0,keep){if(!keep)code=mkCode();peer=new Peer(PFX+code,PEEROPTS);
+  peer.on("open",()=>{$("goSetup").disabled=false;$("setupErr").textContent="";if(scr==="setup"){bcLobby();show("lobby")}setNet(true)});
+  peer.on("error",e=>{if(e.type==="unavailable-id"){if(keep){setTimeout(()=>{try{peer.destroy()}catch(x){}openHostPeer(0,true)},3000);return}if(tries<4){peer.destroy();openHostPeer(tries+1);return}}
+    if(scr==="setup"){$("setupErr").textContent="Connexion impossible au serveur de salles ("+e.type+"). Réessaie.";$("goSetup").disabled=false}
+    else if(["network","server-error","socket-error","socket-closed"].includes(e.type))setNet(false)});
+  peer.on("disconnected",()=>{setNet(false);setTimeout(hostHeal,800)});
   peer.on("connection",c=>{c.on("data",d=>onConnData(c,d));c.on("close",()=>onConnClose(c));c.on("error",()=>onConnClose(c))})}
+function setNet(on){const n=$("netState");if(!n)return;n.textContent=on?(role==="host"?"● Tu es l'hôte":"● Connecté"):"○ Reconnexion…"}
+/* l'hôte se reconnecte tout seul au serveur de salles (ex. après être parti sur WhatsApp) */
+function hostHeal(){if(role!=="host"||!peer)return;if(peer.destroyed){openHostPeer(0,true);return}if(peer.disconnected){try{peer.reconnect()}catch(e){}}}
+setInterval(hostHeal,4000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")hostHeal()});
 function onConnData(c,d){if(!d||typeof d!=="object")return;
   if(d.t==="hello"){const pid=String(d.pid||"").slice(0,12),name=String(d.name||"Joueur").trim().slice(0,16)||"Joueur";if(!pid)return;
     c.pid=pid;if(conns[pid]&&conns[pid]!==c){try{conns[pid].close()}catch(e){}}conns[pid]=c;
-    let p=H.players.find(x=>x.pid===pid);if(p){p.on=true;p.name=name}else{if(H.players.length>=12){c.send({t:"full"});return}H.players.push({pid,name,total:0,last:0,on:true})}
-    bcLobby();toast(name+" a rejoint la salle");return}
+    let p=H.players.find(x=>x.pid===pid),fresh=!p||!p.on;if(p){p.on=true;p.name=name}else{if(H.players.length>=12){c.send({t:"full"});return}H.players.push({pid,name,total:0,last:0,on:true})}
+    bcLobby();if(fresh)toast(name+" a rejoint la salle");return}
   if(c.pid)hostRecv(c.pid,d)}
 function onConnClose(c){if(!H||!c.pid||conns[c.pid]!==c)return;delete conns[c.pid];const p=H.players.find(x=>x.pid===c.pid);if(p){p.on=false;toast(p.name+" s'est déconnecté")}bcLobby();if(H.phase==="collect")checkAll()}
 function lobbyMsg(){return{t:"lobby",code,phase:H.phase,players:H.players.map(p=>({pid:p.pid,name:p.name,on:p.on,total:p.total})),info:`${H.cfg.rounds} manche${H.cfg.rounds>1?"s":""} · ${fmtT(H.cfg.dur)} · ${H.cfg.n} catégories${H.cfg.shuf?" qui changent":""}${H.cfg.hard?" · lettres difficiles":""} · réponses visibles ${H.cfg.rev} s`}}
@@ -409,14 +417,24 @@ $("goJoin").onclick=async()=>{unlockAudio();snd=true;const c=$("codeIn").value.t
   $("joinErr").textContent="Connexion à la salle…";$("goJoin").disabled=true;
   try{await loadPeer()}catch(e){$("joinErr").textContent="Impossible de charger le module réseau.";$("goJoin").disabled=false;return}
   role="client";code=c;connectClient()};
-function connectClient(){let ok=false;const fail=m=>{if(ok)return;$("joinErr").textContent=m;$("goJoin").disabled=false;try{peer&&peer.destroy()}catch(e){}peer=null;role=null};
-  const to=setTimeout(()=>fail("La salle ne répond pas. Vérifie le code, ou demande à l'hôte de garder l'appli ouverte."),15000);
-  peer=new Peer(PEEROPTS);
-  peer.on("open",()=>{conn=peer.connect(PFX+code,{reliable:true});
-    conn.on("open",()=>conn.send({t:"hello",pid:me.pid,name:me.name}));
-    conn.on("data",d=>{if(d&&d.t==="lobby"&&!ok){ok=true;clearTimeout(to);$("joinErr").textContent="";$("goJoin").disabled=false;show("lobby")}if(d&&d.t==="full"){clearTimeout(to);fail("La salle est pleine (12 joueurs).");return}handle(d)});
-    conn.on("close",()=>{if(ok&&role==="client"){toast("La salle a été fermée par l'hôte.");leave()}})});
-  peer.on("error",e=>{if(e.type==="peer-unavailable"){clearTimeout(to);fail("Aucune salle avec ce code.")}else if(!ok){clearTimeout(to);fail("Connexion impossible ("+e.type+").")}})}
+function connectClient(){let ok=false,tries=0,done=false;const t0=Date.now();
+  const fail=m=>{if(ok||done)return;done=true;$("joinErr").textContent=m;$("goJoin").disabled=false;try{peer&&peer.destroy()}catch(e){}peer=null;role=null};
+  const to=setTimeout(()=>fail("La salle ne répond pas. Vérifie le code, et que l'hôte a bien la page du jeu ouverte à l'écran."),45000);
+  const attempt=()=>{if(ok||done)return;tries++;
+    if(conn){try{conn.close()}catch(e){}}
+    conn=peer.connect(PFX+code,{reliable:true,serialization:"json"});const my=conn;let hi;
+    my.on("open",()=>{const hello=()=>{if(!ok&&conn===my)try{my.send({t:"hello",pid:me.pid,name:me.name})}catch(e){}};hello();hi=setInterval(()=>{if(ok)clearInterval(hi);else hello()},2500)});
+    my.on("data",d=>{if(conn!==my)return;if(d&&d.t==="full"){clearTimeout(to);fail("La salle est pleine (12 joueurs).");return}
+      if(d&&d.t==="lobby"&&!ok){ok=true;clearTimeout(to);clearInterval(hi);$("joinErr").textContent="";$("goJoin").disabled=false;show("lobby")}handle(d)});
+    my.on("close",()=>{clearInterval(hi);if(conn!==my)return;if(ok&&role==="client"){ok=false;done=false;toast("Connexion perdue, on se reconnecte…");setNet(false);setTimeout(()=>{if(role==="client")attempt()},1500)}});
+    /* si l'hôte ne répond pas, on retente une nouvelle connexion */
+    setTimeout(()=>{if(!ok&&!done&&conn===my&&!my.open)attempt()},8000)};
+  const start=()=>{peer=new Peer(PEEROPTS);
+    peer.on("open",attempt);
+    peer.on("disconnected",()=>{if(peer&&!peer.destroyed)try{peer.reconnect()}catch(e){}});
+    peer.on("error",e=>{if(e.type==="peer-unavailable"){if(Date.now()-t0<40000){$("joinErr").textContent="L'hôte est introuvable pour l'instant, on réessaie… (il doit avoir la page du jeu ouverte)";setTimeout(attempt,3000)}else{clearTimeout(to);fail("Aucune salle ouverte avec ce code.")}}
+      else if(!ok&&["network","server-error","socket-error","socket-closed"].includes(e.type)){try{peer.destroy()}catch(x){}setTimeout(()=>{if(!ok&&!done)start()},2000)}})};
+  start()}
 
 /* invitations */
 function inviteLink(){return location.origin+location.pathname+"?salle="+code}
@@ -468,7 +486,7 @@ function handle(m){if(!m||typeof m!=="object")return;
 function renderLobby(m){$("code").textContent=m.code;$("pCount").textContent=`(${m.players.filter(p=>p.on).length})`;
   $("plist").innerHTML=m.players.map((p,i)=>`<div class="pl ${p.on?"":"off"}"><span class="av" style="background:${COLORS[i%COLORS.length]}">${initial(p.name)}</span>${esc(p.name)}${p.pid===me.pid?' <span class="mut">(toi)</span>':""}<em>${i===0?"hôte":p.on?"":"déconnecté"}</em></div>`).join("");
   $("lobbyInfo").textContent=m.info+(m.phase!=="lobby"&&role==="client"?" · partie en cours, tu joueras dès la prochaine manche":"");
-  $("startGame").style.display=role==="host"?"":"none";$("waitHost").style.display=role==="host"?"none":"";
+  $("startGame").style.display=role==="host"?"":"none";$("hostTip").style.display=role==="host"?"":"none";$("waitHost").style.display=role==="host"?"none":"";
   $("netState").textContent=role==="host"?"● Tu es l'hôte":"● Connecté"}
 
 /* ---------- manche locale ---------- */
