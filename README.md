@@ -1,12 +1,15 @@
 # Petit Bac entre potes
 
-Jeu du Petit Bac (« pays ville ») pour téléphone. Une lettre est tirée au hasard, on remplit les catégories avant la fin du chrono, puis on corrige et on compte les points.
+Jeu du Petit Bac (« pays ville ») en ligne, pour téléphone, sans compte.
 
-**Jouer :** ouvre `index.html` ou la page GitHub Pages du dépôt.
+**Jouer :** https://kohdrare.github.io/Pays-Ville/
 
-## Fonctionnalités
-- Salles sans compte : un code contient les réglages, tous les téléphones tirent les mêmes lettres et catégories
-- 36 catégories + catégories perso (incluses dans le code de salle)
-- Temps, nombre de manches, nombre de catégories, lettres difficiles, catégories qui changent
-- Correction 10 / 5 / 0, classement de la salle, mode solo avec record
-- Un seul fichier HTML, aucune dépendance à installer
+## Comment ça marche
+- Un joueur crée une salle et partage le code ou le lien d'invitation.
+- Les autres rejoignent avec leur pseudo (jusqu'à 12 joueurs).
+- La même lettre tombe sur tous les téléphones, le chrono démarre, le premier qui touche STOP arrête la manche pour tout le monde.
+- Les réponses de chacun s'affichent quelques secondes (10 s par défaut), puis le classement avec les points gagnés et les montées/descentes.
+- Points automatiques : 10 pour une réponse unique, 5 si quelqu'un a mis la même chose, 0 si faux ou vide. L'hôte peut corriger en touchant un badge.
+
+## Technique
+Un seul fichier `index.html`. Les téléphones se connectent en pair à pair (WebRTC via PeerJS) : pas de serveur à héberger, pas de compte. L'hôte doit garder la page ouverte pendant la partie.
