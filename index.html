@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Petit Bac entre potes</title>
+<meta name="claude:search" content="Jeu du Petit Bac (pays ville) sur téléphone : une lettre est tirée au hasard et chacun remplit huit catégories le plus vite possible. On crée une salle avec un code que les amis rejoignent sans compte, puis on corrige et compte les points manche après manche. Grosse lettre, chrono, catégories personnalisables, fond bleu vif et accents jaunes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#1f4bff,#0a1546);--card:light-dark(#ffffff,#152262);--ink:light-dark(#0d1b52,#eef1ff);--mut:light-dark(#5b6694,#a9b3e6);--on:#fff;--acc:#ffd23f;--hot:#ff4d6d;--ok:#18c37e;--mid:#ff9f1c;--line:light-dark(#e3e7fb,#24336f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--on);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.big{font-family:Rubik,system-ui,sans-serif;line-height:1.05;margin:0}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:16px;min-height:48px;padding:0 18px;font-weight:700;font-family:Rubik,sans-serif;font-size:17px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.b1{background:var(--acc);color:#0d1b52;box-shadow:0 5px 0 #c9a000}
+.b1:active{transform:translateY(3px);box-shadow:0 2px 0 #c9a000}
+.b2{background:rgba(255,255,255,.14);color:#fff}
+.b3{background:var(--card);color:var(--ink)}
+.bh{background:var(--hot);color:#fff;box-shadow:0 5px 0 #b8213b}
+input[type=text]{width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font-size:16px}
+.wrap{max-width:560px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 32px}
+.scr{display:none}.scr.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.card{background:var(--card);color:var(--ink);border-radius:22px;padding:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.col{display:grid;gap:12px}
+.mut{color:var(--mut);font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.back{background:none;color:#fff;padding:0 6px;min-height:44px;font-size:15px;opacity:.85}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ACCUEIL -->
+<style>
+#home .hero{position:relative;height:min(46vh,340px);margin:6px 0 18px}
+.tile{position:absolute;width:86px;height:96px;border-radius:18px;background:#fff;color:#1f4bff;display:grid;place-items:center;font:800 58px Rubik,sans-serif;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.tile:nth-child(1){left:4%;top:12%;transform:rotate(-12deg)}
+.tile:nth-child(2){left:30%;top:2%;transform:rotate(6deg);background:var(--acc);color:#0d1b52}
+.tile:nth-child(3){left:56%;top:16%;transform:rotate(-4deg)}
+.tile:nth-child(4){right:2%;top:0;transform:rotate(14deg);background:var(--hot);color:#fff}
+.tile:nth-child(5){left:16%;top:54%;transform:rotate(8deg);background:var(--hot);color:#fff}
+.tile:nth-child(6){left:44%;top:50%;transform:rotate(-9deg)}
+.tile:nth-child(7){right:6%;top:56%;transform:rotate(5deg);background:var(--acc);color:#0d1b52}
+#home h1{font-size:clamp(40px,11vw,56px);font-weight:800}
+#home h1 span{color:var(--acc)}
+#home .sub{opacity:.85;margin:8px 0 22px;font-size:17px}
+#home .acts{display:grid;gap:12px}
+#home .acts button{min-height:60px;font-size:19px}
+#home .mini{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+</style>
+<section id="home" class="scr on"><div class="wrap">
+  <div class="hero" aria-hidden="true"><div class="tile">P</div><div class="tile">A</div><div class="tile">Y</div><div class="tile">S</div><div class="tile">V</div><div class="tile">I</div><div class="tile">L</div></div>
+  <h1>Petit Bac <span>entre potes</span></h1>
+  <p class="sub">Une lettre, des catégories, un chrono. Le plus rapide gagne. Pas de compte : juste un code de salle.</p>
+  <div class="acts">
+    <button class="b1" data-go="create">Créer une salle</button>
+    <button class="b3" data-go="join">Rejoindre avec un code</button>
+    <div class="mini"><button class="b2" data-go="solo">Partie solo</button><button class="b2" data-go="cats">Catégories</button></div>
+    <button class="b2" data-go="rules">Comment on joue ?</button>
+  </div>
+</div></section>
+
+<!-- RÉGLAGES -->
+<style>
+.opt{margin-bottom:18px}
+.opt h3{font-size:17px;margin-bottom:8px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-height:44px;padding:0 14px;background:var(--line);color:var(--ink);font-size:16px;border-radius:12px}
+.seg button.on{background:#1f4bff;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 12px;border-radius:999px;background:var(--line);color:var(--ink);font:600 14px Inter,sans-serif}
+.chip.on{background:var(--acc);color:#0d1b52}
+.chip.cu{border:2px dashed var(--mut)}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.sw b{display:block;font-weight:600}
+.tg{width:56px;height:32px;min-height:32px;border-radius:99px;background:var(--line);position:relative;padding:0;flex:none}
+.tg::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.tg.on{background:var(--ok)}.tg.on::after{left:28px}
+.cnt{font:700 14px Inter;color:var(--mut)}
+</style>
+<section id="setup" class="scr"><div class="wrap">
+  <div class="top"><button class="back" data-go="home">← Retour</button><h2 id="setupT" style="font-size:24px">Créer une salle</h2></div>
+  <div class="card">
+    <div class="opt"><h3>Ton pseudo</h3><input type="text" id="nameA" maxlength="16" placeholder="Ex. Arthur" autocomplete="nickname"></div>
+    <div class="opt"><h3>Temps par manche</h3><div class="seg" id="segDur"></div></div>
+    <div class="opt"><h3>Nombre de manches</h3><div class="seg" id="segRnd"></div></div>
+    <div class="opt"><h3>Catégories par manche</h3><div class="seg" id="segN"></div></div>
+    <div class="opt">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">Catégories <span class="cnt" id="catCnt"></span></h3><button class="chip" id="rndCats">🎲 Au hasard</button></div>
+      <div class="chips" id="pick"></div>
+      <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input type="text" id="newCatA" maxlength="28" placeholder="Ajouter une catégorie…"><button class="b3" id="addCatA" style="border:2px solid var(--line);flex:none">Ajouter</button></div>
+      <p class="mut" id="pickHint" style="margin:8px 0 0"></p>
+    </div>
+    <div class="sw"><div><b>Lettres difficiles</b><span class="mut">Ajoute K, Q, W, X, Y, Z</span></div><button class="tg" id="tHard" aria-label="Lettres difficiles"></button></div>
+    <div class="sw"><div><b>Catégories qui changent</b><span class="mut">Nouveau tirage de catégories à chaque manche</span></div><button class="tg" id="tShuf" aria-label="Catégories qui changent"></button></div>
+    <div class="sw"><div><b>Sons et vibrations</b><span class="mut">Bips de fin de chrono</span></div><button class="tg on" id="tSnd" aria-label="Sons"></button></div>
+  </div>
+  <button class="b1" id="goSetup" style="width:100%;margin-top:16px;min-height:60px;font-size:19px">Créer la salle</button>
+</div></section>
+
+<!-- REJOINDRE -->
+<section id="join" class="scr"><div class="wrap">
+  <div class="top"><button class="back" data-go="home">← Retour</button><h2 style="font-size:24px">Rejoindre</h2></div>
+  <div class="card col">
+    <div><h3 style="font-size:17px;margin-bottom:8px">Ton pseudo</h3><input type="text" id="nameB" maxlength="16" placeholder="Ex. Guillaume" autocomplete="nickname"></div>
+    <div><h3 style="font-size:17px;margin-bottom:8px">Code de la salle</h3><input type="text" id="codeIn" placeholder="Colle le code ici" autocapitalize="characters" autocomplete="off" spellcheck="false" style="font-family:Rubik;font-size:20px;letter-spacing:.06em"></div>
+    <p class="mut" id="joinErr" style="margin:0;color:var(--hot)"></p>
+    <button class="b1" id="goJoin" style="min-height:58px">Entrer dans la salle</button>
+  </div>
+  <p style="opacity:.8;font-size:15px;margin-top:14px">Le code contient les réglages de la partie : tout le monde aura les mêmes lettres, dans le même ordre, et les mêmes catégories.</p>
+</div></section>
+
+<!-- SALLE -->
+<style>
+#lobby .code{font:800 clamp(30px,9vw,44px)/1.1 Rubik,sans-serif;letter-spacing:.06em;word-break:break-all;color:#1f4bff;margin:6px 0 12px}
+:root[data-theme=dark] #lobby .code{color:var(--acc)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #lobby .code{color:var(--acc)}}
+#lobby ul{margin:8px 0 0;padding-left:20px}
+#lobby li{margin:4px 0}
+</style>
+<section id="lobby" class="scr"><div class="wrap">
+  <div class="top"><button class="back" data-go="home">← Quitter</button><h2 style="font-size:24px">Salle prête</h2></div>
+  <div class="card">
+    <p class="mut" style="margin:0">Code de la salle</p>
+    <div class="code" id="codeOut"></div>
+    <div class="row"><button class="b1" id="copyCode" style="flex:1">Copier le code</button></div>
+    <p class="mut" id="copyMsg" style="margin:8px 0 0;min-height:20px"></p>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3 style="font-size:18px">Pour jouer ensemble</h3>
+    <ul>
+      <li>Envoie ce code à tes potes (WhatsApp, Snap…).</li>
+      <li>Chacun ouvre le jeu, touche <b>Rejoindre</b> et colle le code.</li>
+      <li>Lancez la manche en même temps : « 3, 2, 1, GO ! »</li>
+      <li>Le premier qui a tout rempli touche <b>STOP</b> et le crie : tout le monde s'arrête.</li>
+    </ul>
+    <p class="mut" id="lobbyInfo" style="margin:12px 0 0"></p>
+  </div>
+  <button class="b1" id="startGame" style="width:100%;margin-top:16px;min-height:62px;font-size:20px">Tirer la première lettre</button>
+</div></section>
+
+<!-- TIRAGE -->
+<style>
+#draw{min-height:100vh}
+#draw .wrap{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:20px}
+#slot{width:min(62vw,260px);aspect-ratio:1/1.1;border-radius:34px;background:#fff;color:#1f4bff;display:grid;place-items:center;font:800 min(44vw,190px)/1 Rubik,sans-serif;box-shadow:0 14px 0 rgba(0,0,0,.2)}
+#slot.done{background:var(--acc);color:#0d1b52;animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.12) rotate(-4deg)}}
+#cd{font:800 64px Rubik;color:var(--acc);min-height:70px}
+</style>
+<section id="draw" class="scr"><div class="wrap">
+  <p id="drawRnd" style="font:700 18px Rubik;opacity:.85;margin:0"></p>
+  <div id="slot">?</div>
+  <div id="cd"></div>
+  <button class="b1" id="goPlay" style="min-width:220px;min-height:60px;font-size:20px;visibility:hidden">GO !</button>
+</div></section>
+
+<!-- JEU -->
+<style>
+#play .bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:max(10px,env(safe-area-inset-top)) 16px 10px}
+#play .hd{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px}
+#bigL{width:64px;height:68px;border-radius:16px;background:var(--acc);color:#0d1b52;display:grid;place-items:center;font:800 46px Rubik;flex:none}
+#play .tm{flex:1}
+#tTxt{font:800 30px Rubik}
+#tTxt.low{color:var(--hot);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.45}}
+.trk{height:10px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:4px}
+#tBar{height:100%;width:100%;background:var(--acc);border-radius:9px;transition:width 1s linear}
+#fields{display:grid;gap:10px;padding-top:6px}
+.fld{background:var(--card);border-radius:18px;padding:10px 12px 12px;color:var(--ink)}
+.fld label{display:flex;justify-content:space-between;font:700 14px Inter;color:var(--mut);margin-bottom:6px}
+.fld input{border:0!important;background:var(--line)!important;font-size:18px!important;font-weight:600}
+.fld.ok label i{color:var(--ok);font-style:normal}
+#play .foot{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px}
+#stopB{min-height:64px;font-size:22px}
+</style>
+<section id="play" class="scr">
+  <div class="bar"><div class="hd">
+    <div id="bigL">A</div>
+    <div class="tm"><div class="row" style="justify-content:space-between"><span id="tTxt">1:00</span><span id="pRnd" style="opacity:.8;font-weight:600;font-size:14px"></span></div><div class="trk"><div id="tBar"></div></div></div>
+  </div></div>
+  <div class="wrap" style="padding-top:4px">
+    <div id="fields"></div>
+    <div class="foot"><button class="bh" id="stopB">STOP ✋</button></div>
+  </div>
+</section>
+
+<!-- CORRECTION -->
+<style>
+.res{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);color:var(--ink);border-radius:16px;padding:10px 12px;margin-bottom:8px}
+.res small{display:block;color:var(--mut);font-weight:600;font-size:13px}
+.res .ans{font:700 18px Inter;overflow-wrap:anywhere}
+.res .ans.no{color:var(--mut);font-weight:400;font-style:italic}
+.res .warn{color:var(--hot);font-size:13px;font-weight:600}
+.pts{display:flex;gap:4px}
+.pts button{min-height:44px;min-width:44px;padding:0 8px;border-radius:12px;background:var(--line);color:var(--ink);font-size:15px}
+.pts button.on[data-p="10"]{background:var(--ok);color:#fff}
+.pts button.on[data-p="5"]{background:var(--mid);color:#fff}
+.pts button.on[data-p="0"]{background:var(--hot);color:#fff}
+.tot{display:flex;justify-content:space-between;align-items:center;background:var(--acc);color:#0d1b52;border-radius:18px;padding:14px 18px;margin:12px 0}
+.tot b{font:800 34px Rubik}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;opacity:.9;margin:0 0 12px}
+</style>
+<section id="corr" class="scr"><div class="wrap">
+  <div class="top"><h2 style="font-size:26px">Correction <span id="cL" style="color:var(--acc)"></span></h2><span id="cRnd" style="opacity:.8;font-size:14px;font-weight:600"></span></div>
+  <p class="leg"><span>✓ 10 = réponse unique</span><span>= 5 = même réponse qu'un pote</span><span>✗ 0 = faux ou vide</span></p>
+  <div id="resList"></div>
+  <div class="tot"><span style="font-weight:700">Manche</span><b id="rTot">0</b></div>
+  <div class="row" style="justify-content:space-between;opacity:.9;margin-bottom:14px"><span>Total de la partie</span><b id="gTot" style="font:800 22px Rubik">0</b></div>
+  <button class="b1" id="nextB" style="width:100%;min-height:60px;font-size:19px">Manche suivante</button>
+</div></section>
+
+<!-- FIN -->
+<style>
+#end .score{text-align:center;padding:20px 0 6px}
+#end .score b{display:block;font:800 clamp(72px,24vw,120px)/1 Rubik;color:var(--acc)}
+.hist{display:grid;gap:6px;margin-top:10px}
+.hr{display:grid;grid-template-columns:40px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:15px}
+.hr .l{width:36px;height:36px;border-radius:10px;background:#1f4bff;color:#fff;display:grid;place-items:center;font:800 20px Rubik}
+.hr .t{height:12px;border-radius:8px;background:var(--line);overflow:hidden}
+.hr .t i{display:block;height:100%;background:var(--ok);border-radius:8px}
+.hr b{text-align:right}
+.pl{display:grid;grid-template-columns:30px minmax(0,1fr) 84px 40px;gap:8px;align-items:center;margin-top:8px}
+.pl .rk{font:800 20px Rubik;text-align:center}
+.pl input{min-height:44px!important}
+.pl .x{min-height:44px;padding:0;background:var(--line);color:var(--ink)}
+</style>
+<section id="end" class="scr"><div class="wrap">
+  <div class="score"><span style="font-size:18px;opacity:.85" id="endName">Ton score</span><b id="endTot">0</b><span id="endSub" style="opacity:.85"></span></div>
+  <div class="card"><h3 style="font-size:18px">Manche par manche</h3><div class="hist" id="hist"></div></div>
+  <div class="card" style="margin-top:12px">
+    <h3 style="font-size:18px">Classement de la salle</h3>
+    <p class="mut" style="margin:4px 0 6px">Chacun annonce son total, entrez-les ici pour le podium.</p>
+    <div id="board"></div>
+    <button class="b3" id="addPl" style="border:2px solid var(--line);margin-top:10px;width:100%">+ Ajouter un pote</button>
+  </div>
+  <div class="col" style="margin-top:16px">
+    <button class="b1" id="again" style="min-height:60px;font-size:19px">Nouvelle partie, mêmes réglages</button>
+    <button class="b2" data-go="home">Accueil</button>
+  </div>
+</div></section>
+
+<!-- CATÉGORIES -->
+<section id="cats" class="scr"><div class="wrap">
+  <div class="top"><button class="back" data-go="home">← Retour</button><h2 style="font-size:24px">Catégories</h2></div>
+  <div class="card">
+    <p class="mut" style="margin:0 0 10px">Ajoute tes propres catégories : elles apparaîtront dans le choix des catégories quand tu crées une salle. Touche une catégorie perso pour la supprimer.</p>
+    <div class="row" style="flex-wrap:nowrap"><input type="text" id="newCatB" maxlength="28" placeholder="Ex. Joueur des Diables Rouges"><button class="b1" id="addCatB" style="flex:none">Ajouter</button></div>
+    <h3 style="font-size:16px;margin:16px 0 8px">Tes catégories</h3>
+    <div class="chips" id="myCats"></div>
+    <h3 style="font-size:16px;margin:16px 0 8px">Catégories du jeu</h3>
+    <div class="chips" id="baseCats"></div>
+  </div>
+</div></section>
+
+<!-- RÈGLES -->
+<section id="rules" class="scr"><div class="wrap">
+  <div class="top"><button class="back" data-go="home">← Retour</button><h2 style="font-size:24px">Les règles</h2></div>
+  <div class="card col" style="line-height:1.55">
+    <p style="margin:0"><b>1. La lettre.</b> Chaque manche, une lettre est tirée au hasard. Avec le même code, tous les téléphones tirent la même.</p>
+    <p style="margin:0"><b>2. Le chrono.</b> Remplis chaque catégorie avec un mot qui commence par cette lettre, avant la fin du temps.</p>
+    <p style="margin:0"><b>3. STOP.</b> Le premier qui a tout rempli touche STOP et le crie : tout le monde pose son téléphone.</p>
+    <p style="margin:0"><b>4. La correction.</b> Lisez vos réponses à voix haute. Réponse unique : 10 points. Même réponse qu'un pote : 5. Fausse ou vide : 0. Le jeu pré-remplit selon la première lettre, ajuste en touchant ✓, = ou ✗.</p>
+    <p style="margin:0"><b>5. Le podium.</b> À la fin, chacun annonce son total et on remplit le classement.</p>
+    <p class="mut" style="margin:0">En solo : 10 points par réponse valide, et un bonus si tu finis avant la fin du chrono.</p>
+  </div>
+</div></section>
+
+<script>
+{
+const BASE=["Pays","Ville","Prénom de fille","Prénom de garçon","Animal","Fruit ou légume","Métier","Objet","Marque","Sport","Célébrité","Film ou série","Plat ou dessert","Couleur","Instrument de musique","Partie du corps","Vêtement","Moyen de transport","Plante ou fleur","Chanteur ou chanteuse","Personnage de fiction","Jeu vidéo","Mot en anglais","Insulte gentille","Truc dans une cuisine","Boisson","Footballeur","Dessin animé","Capitale","Fleuve ou montagne","Verbe","Adjectif","Chose qui pue","Excuse pour être en retard","Cadeau nul","Truc belge"];
+const B36="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const DUR=[30,45,60,90,120,150,180,240],RND=[1,3,5,8,10,15],NC=[4,5,6,8,10,12];
+const EASY="ABCDEFGHIJLMNOPRSTUV".split(""),HARD="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem("pb_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("pb_"+k,JSON.stringify(v))}catch(e){}}};
+
+let S={scr:"home",mode:"room",cfg:null,name:"",round:0,hist:[],answers:{},pts:{},left:0,board:[]};
+let myCats=ls.get("cats",[]);
+let draft={d:2,r:2,n:3,hard:false,shuf:false,snd:true,cats:[0,1,2,3,4,5,6,7]};
+let timer=null,actx=null;
+
+/* ---------- navigation ---------- */
+function show(id){S.scr=id;document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id));scrollTo(0,0)}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(!g)return;const t=g.dataset.go;
+  if(t==="create"||t==="solo"){S.mode=t==="solo"?"solo":"room";openSetup()}
+  else if(t==="cats"){renderMyCats();show("cats")}
+  else{stopTimer();show(t)}});
+
+/* ---------- aléatoire déterministe ---------- */
+function hash(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0}
+function rng(seed){let a=hash(seed);return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,r){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function newSeed(){let s="";for(let i=0;i<4;i++)s+=B36[Math.floor(Math.random()*36)];return s}
+
+/* ---------- code de salle ---------- */
+function allCatsOf(cfg){return cfg.cats}
+function encode(cfg){const f=(cfg.hard?1:0)|(cfg.shuf?2:0);const base=cfg.cats.filter(c=>typeof c==="number").map(i=>B36[i]).join("");const cu=cfg.cats.filter(c=>typeof c==="string");
+  return cfg.seed+B36[cfg.d]+B36[cfg.r]+f+B36[cfg.n]+base+(cu.length?"."+cu.map(c=>c.replace(/[.]/g," ")).join("."):"")}
+function decode(code){code=code.trim().replace(/\s+/g," ");const dot=code.indexOf(".");let head=(dot<0?code:code.slice(0,dot)).replace(/[^0-9a-z]/gi,"").toUpperCase();const cu=dot<0?[]:code.slice(dot+1).split(".").map(s=>s.trim()).filter(Boolean).slice(0,20);
+  if(head.length<8)return null;const seed=head.slice(0,4),d=B36.indexOf(head[4]),r=B36.indexOf(head[5]),f=+head[6],n=B36.indexOf(head[7]);
+  if(d<0||d>=DUR.length||r<0||r>=RND.length||isNaN(f)||f>3||n<0||n>=NC.length)return null;
+  const cats=[...head.slice(8)].map(c=>B36.indexOf(c)).filter(i=>i>=0&&i<BASE.length).concat(cu);
+  if(cats.length<2)return null;return{seed,d,r,n,hard:!!(f&1),shuf:!!(f&2),cats}}
+function catName(c){return typeof c==="number"?BASE[c]:c}
+function letterFor(cfg,k){const set=cfg.hard?HARD:EASY;const order=shuffle(set,rng(cfg.seed+"L"));return order[k%order.length]}
+function catsFor(cfg,k){const all=cfg.cats.map(catName);const n=Math.min(NC[cfg.n],all.length);if(!cfg.shuf)return all.slice(0,n);return shuffle(all,rng(cfg.seed+"C"+k)).slice(0,n)}
+
+/* ---------- réglages ---------- */
+function seg(id,vals,key,fmt){$(id).innerHTML=vals.map((v,i)=>`<button data-k="${key}" data-i="${i}" class="${draft[key]===i?"on":""}">${fmt(v)}</button>`).join("")}
+function fmtT(s){return s<60?s+" s":(s%60?Math.floor(s/60)+" min "+s%60:s/60+" min")}
+function openSetup(){
+  $("setupT").textContent=S.mode==="solo"?"Partie solo":"Créer une salle";
+  $("goSetup").textContent=S.mode==="solo"?"C'est parti":"Créer la salle";
+  $("nameA").value=$("nameA").value||ls.get("name","");
+  renderSetup();show("setup")}
+function renderSetup(){
+  seg("segDur",DUR,"d",fmtT);seg("segRnd",RND,"r",v=>v+(v>1?" manches":" manche"));seg("segN",NC,"n",v=>v);
+  const pool=BASE.map((n,i)=>({k:i,n})).concat(myCats.map(n=>({k:n,n,cu:1})));
+  $("pick").innerHTML=pool.map(p=>`<button class="chip ${draft.cats.includes(p.k)?"on":""} ${p.cu?"cu":""}" data-c="${esc(typeof p.k==="number"?p.k:"s:"+p.k)}">${esc(p.n)}</button>`).join("");
+  const need=NC[draft.n];$("catCnt").textContent=`(${draft.cats.length} choisies)`;
+  $("pickHint").textContent=draft.cats.length<need?`Choisis au moins ${need} catégories (ou baisse le nombre par manche).`:(draft.shuf?`Chaque manche tire ${need} catégories parmi tes ${draft.cats.length}.`:(draft.cats.length>need?`Seules les ${need} premières choisies seront jouées. Active « catégories qui changent » pour toutes les utiliser.`:""));
+  for(const k of["hard","shuf","snd"])$("t"+k[0].toUpperCase()+k.slice(1)).classList.toggle("on",draft[k]);
+  $("goSetup").disabled=draft.cats.length<need;$("goSetup").style.opacity=draft.cats.length<need?.5:1}
+$("setup").addEventListener("click",e=>{
+  const s=e.target.closest(".seg button");if(s){draft[s.dataset.k]=+s.dataset.i;renderSetup();return}
+  const c=e.target.closest("[data-c]");if(c){const v=c.dataset.c,k=v.startsWith("s:")?v.slice(2):+v;const i=draft.cats.indexOf(k);i<0?draft.cats.push(k):draft.cats.splice(i,1);renderSetup();return}
+  const t=e.target.closest(".tg");if(t){const k={tHard:"hard",tShuf:"shuf",tSnd:"snd"}[t.id];draft[k]=!draft[k];renderSetup()}});
+$("rndCats").onclick=()=>{const pool=BASE.map((n,i)=>i).concat(myCats);draft.cats=shuffle(pool,Math.random).slice(0,NC[draft.n]);renderSetup()};
+function addCat(inp,after){const v=$(inp).value.trim().replace(/\./g," ").slice(0,28);if(!v)return;if(!myCats.includes(v)&&!BASE.includes(v)){myCats.push(v);ls.set("cats",myCats)}$(inp).value="";after(v)}
+$("addCatA").onclick=()=>addCat("newCatA",v=>{if(!draft.cats.includes(v)&&!BASE.includes(v))draft.cats.push(v);renderSetup()});
+$("newCatA").onkeydown=e=>{if(e.key==="Enter")$("addCatA").click()};
+$("goSetup").onclick=()=>{unlockAudio();S.name=$("nameA").value.trim()||"Moi";ls.set("name",S.name);
+  S.cfg={seed:newSeed(),d:draft.d,r:draft.r,n:draft.n,hard:draft.hard,shuf:draft.shuf,cats:draft.cats.slice()};S.snd=draft.snd;newGame();
+  if(S.mode==="solo")startRound();else openLobby()};
+
+/* ---------- catégories perso ---------- */
+function renderMyCats(){$("myCats").innerHTML=myCats.length?myCats.map(c=>`<button class="chip cu" data-del="${esc(c)}">${esc(c)} ✕</button>`).join(""):'<span class="mut">Aucune pour l\'instant.</span>';$("baseCats").innerHTML=BASE.map(c=>`<span class="chip" style="display:inline-flex;align-items:center">${esc(c)}</span>`).join("")}
+$("myCats").onclick=e=>{const d=e.target.closest("[data-del]");if(!d)return;myCats=myCats.filter(c=>c!==d.dataset.del);draft.cats=draft.cats.filter(c=>c!==d.dataset.del);ls.set("cats",myCats);renderMyCats()};
+$("addCatB").onclick=()=>addCat("newCatB",renderMyCats);
+$("newCatB").onkeydown=e=>{if(e.key==="Enter")$("addCatB").click()};
+
+/* ---------- salle ---------- */
+function openLobby(){const code=encode(S.cfg);$("codeOut").textContent=code;$("copyMsg").textContent="";
+  const c=S.cfg;$("lobbyInfo").textContent=`${RND[c.r]} manche${RND[c.r]>1?"s":""} · ${fmtT(DUR[c.d])} · ${NC[c.n]} catégories${c.shuf?" qui changent":""}${c.hard?" · lettres difficiles":""} · joueur : ${S.name}`;show("lobby")}
+$("copyCode").onclick=async()=>{const code=$("codeOut").textContent;try{await navigator.clipboard.writeText(code);$("copyMsg").textContent="Code copié, envoie-le à tes potes !"}catch(e){const r=document.createRange();r.selectNodeContents($("codeOut"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("copyMsg").textContent="Code sélectionné : copie-le avec ton téléphone."}};
+$("goJoin").onclick=()=>{unlockAudio();const cfg=decode($("codeIn").value);if(!cfg){$("joinErr").textContent="Ce code ne marche pas. Vérifie qu'il est complet (avec les catégories perso après les points).";return}
+  $("joinErr").textContent="";S.name=$("nameB").value.trim()||"Moi";ls.set("name",S.name);S.mode="room";S.cfg=cfg;S.snd=true;newGame();openLobby()};
+$("startGame").onclick=()=>{unlockAudio();startRound()};
+
+/* ---------- partie ---------- */
+function newGame(){S.round=0;S.hist=[];S.board=[{n:S.name,s:""}]}
+function cur(){return{L:letterFor(S.cfg,S.round),cats:catsFor(S.cfg,S.round)}}
+function startRound(){S.answers={};S.pts={};S.stoppedAt=null;const{L}=cur();show("draw");
+  $("drawRnd").textContent=`Manche ${S.round+1} / ${RND[S.cfg.r]}`;const slot=$("slot");slot.classList.remove("done");$("goPlay").style.visibility="hidden";$("cd").textContent="";
+  const set=S.cfg.hard?HARD:EASY;let i=0,steps=22;const tick=()=>{if(S.scr!=="draw")return;slot.textContent=i<steps?set[Math.floor(Math.random()*set.length)]:L;
+    if(i<steps){beep(300+i*20,.03);i++;setTimeout(tick,40+i*i*0.6)}else{slot.classList.add("done");beep(880,.15);buzz(60);$("goPlay").style.visibility="visible";$("cd").textContent="Prêts ?"}};tick()}
+$("goPlay").onclick=()=>{$("goPlay").style.visibility="hidden";let n=3;const step=()=>{if(S.scr!=="draw")return;if(n>0){$("cd").textContent=n;beep(520,.1);n--;setTimeout(step,800)}else{beep(1040,.2);buzz(120);openPlay(DUR[S.cfg.d])}};step()};
+function openPlay(sec){const{L,cats}=cur();S.left=sec;S.total=sec;$("bigL").textContent=L;$("pRnd").textContent=`Manche ${S.round+1}/${RND[S.cfg.r]}`;
+  $("fields").innerHTML=cats.map((c,i)=>`<div class="fld" id="fw${i}"><label for="f${i}"><span>${esc(c)}</span><i></i></label><input type="text" id="f${i}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" value="${esc(S.answers[i]||"")}"></div>`).join("");
+  show("play");upd();stopTimer();timer=setInterval(()=>{S.left--;upd();if(S.left<=5&&S.left>0){beep(700,.06);buzz(30)}if(S.left<=0)endRound()},1000);setTimeout(()=>$("f0")&&$("f0").focus(),150)}
+function upd(){const m=Math.floor(Math.max(S.left,0)/60),s=Math.max(S.left,0)%60;$("tTxt").textContent=m+":"+String(s).padStart(2,"0");$("tTxt").classList.toggle("low",S.left<=10);$("tBar").style.width=(Math.max(S.left,0)/S.total*100)+"%"}
+$("fields").addEventListener("input",e=>{const i=+e.target.id.slice(1);S.answers[i]=e.target.value;const ok=valid(e.target.value,cur().L);const w=$("fw"+i);w.classList.toggle("ok",ok);w.querySelector("i").textContent=ok?"✓":""});
+$("fields").addEventListener("keydown",e=>{if(e.key==="Enter"){const n=$("f"+(+e.target.id.slice(1)+1));n?n.focus():e.target.blur()}});
+$("stopB").onclick=()=>{S.stoppedAt=S.left;buzz(200);endRound()};
+function stopTimer(){clearInterval(timer);timer=null}
+function norm(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toUpperCase()}
+function valid(a,L){let s=norm(a||"");if(!s)return false;s=s.replace(/^(LE|LA|LES|UN|UNE|DES|DU)\s+/,"").replace(/^L['’]\s*/,"");return s[0]===L||norm(a)[0]===L}
+function endRound(){stopTimer();document.activeElement&&document.activeElement.blur();if(S.scr!=="play")return;beep(330,.35);buzz([100,60,100]);
+  const{cats,L}=cur();cats.forEach((c,i)=>{if(S.pts[i]===undefined)S.pts[i]=valid(S.answers[i],L)?10:0});openCorr()}
+function bonus(){if(S.mode!=="solo"||S.stoppedAt==null)return 0;const{cats,L}=cur();if(!cats.every((c,i)=>valid(S.answers[i],L)))return 0;return Math.floor(S.stoppedAt/5)}
+function openCorr(){const{L,cats}=cur();$("cL").textContent=L;$("cRnd").textContent=`Manche ${S.round+1}/${RND[S.cfg.r]}`;
+  $("resList").innerHTML=cats.map((c,i)=>{const a=(S.answers[i]||"").trim(),v=valid(a,L);return`<div class="res"><div><small>${esc(c)}</small><div class="ans ${a?"":"no"}">${a?esc(a):"vide"}</div>${a&&!v?`<div class="warn">Ne commence pas par ${L}</div>`:""}</div><div class="pts" data-i="${i}">`+(S.mode==="solo"?[10,0]:[10,5,0]).map(p=>`<button data-p="${p}" class="${S.pts[i]===p?"on":""}" aria-label="${p} points">${p===10?"✓":p===5?"=":"✗"}</button>`).join("")+`</div></div>`}).join("");
+  $("nextB").textContent=S.round+1>=RND[S.cfg.r]?"Voir le résultat":"Manche suivante";refreshTot();show("corr")}
+function roundTot(){return Object.values(S.pts).reduce((a,b)=>a+b,0)+bonus()}
+function refreshTot(){const b=bonus();$("rTot").textContent=roundTot()+(b?` (+${b} bonus)`:"");$("gTot").textContent=S.hist.reduce((a,h)=>a+h.t,0)+roundTot()}
+$("resList").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;const i=+b.parentNode.dataset.i;S.pts[i]=+b.dataset.p;b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));refreshTot()});
+$("nextB").onclick=()=>{const{L,cats}=cur();S.hist.push({L,t:roundTot(),max:cats.length*10});S.round++;if(S.round>=RND[S.cfg.r])openEnd();else startRound()};
+
+/* ---------- fin ---------- */
+function openEnd(){const tot=S.hist.reduce((a,h)=>a+h.t,0),max=S.hist.reduce((a,h)=>a+h.max,0);
+  $("endName").textContent=S.name+", ton score";$("endTot").textContent=tot;$("endSub").textContent=`sur ${max} possibles · ${Math.round(tot/max*100)||0} %`;
+  $("hist").innerHTML=S.hist.map(h=>`<div class="hr"><span class="l">${esc(h.L)}</span><span class="t"><i style="width:${Math.min(100,h.t/h.max*100)}%"></i></span><b>${h.t}</b></div>`).join("");
+  S.board[0]={n:S.name,s:String(tot)};renderBoard();
+  if(S.mode==="solo"){const best=ls.get("best",0);if(tot>best){ls.set("best",tot);$("endSub").textContent+=" · nouveau record !"}else if(best)$("endSub").textContent+=` · record : ${best}`}
+  show("end");beep(660,.1);setTimeout(()=>beep(990,.2),120)}
+function renderBoard(){const order=S.board.map((p,i)=>({...p,i})).sort((a,b)=>(+b.s||0)-(+a.s||0));const medal=["🥇","🥈","🥉"];
+  $("board").innerHTML=order.map((p,r)=>`<div class="pl"><span class="rk">${p.s!==""?(medal[r]||r+1):"·"}</span><input type="text" data-b="n" data-i="${p.i}" id="bn${p.i}" value="${esc(p.n)}" placeholder="Pseudo" maxlength="16"><input type="text" inputmode="numeric" data-b="s" data-i="${p.i}" id="bs${p.i}" value="${esc(p.s)}" placeholder="Pts"><button class="x" data-x="${p.i}" aria-label="Retirer">✕</button></div>`).join("")}
+$("board").addEventListener("change",e=>{const t=e.target;if(!t.dataset.b)return;S.board[+t.dataset.i][t.dataset.b]=t.dataset.b==="s"?t.value.replace(/\D/g,""):t.value;renderBoard()});
+$("board").addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x)return;S.board.splice(+x.dataset.x,1);renderBoard()});
+$("addPl").onclick=()=>{S.board.push({n:"",s:""});renderBoard();const i=S.board.length-1;$("bn"+i)&&$("bn"+i).focus()};
+$("again").onclick=()=>{S.cfg={...S.cfg,seed:newSeed()};newGame();if(S.mode==="solo")startRound();else openLobby()};
+
+/* ---------- son ---------- */
+function unlockAudio(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}}
+function beep(f,d){if(!S.snd||!actx)return;try{const o=actx.createOscillator(),g=actx.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.18,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}}
+function buzz(p){if(!S.snd)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+
+/* ---------- reprise après rechargement ---------- */
+const hot=window.claude&&window.claude.hot;
+if(hot)hot.snapshot(()=>({S:{...S},draft,a:$("nameA").value,b:$("nameB").value,c:$("codeIn").value}));
+function boot(d){if(!d||!d.S)return;Object.assign(draft,d.draft||{});$("nameA").value=d.a||"";$("nameB").value=d.b||"";$("codeIn").value=d.c||"";S=Object.assign(S,d.S);
+  if(S.scr==="play"){openPlay(Math.max(S.left,1))}else if(S.scr==="corr")openCorr();else if(S.scr==="end")openEnd();else if(S.scr==="lobby")openLobby();else if(S.scr==="setup")openSetup();else if(S.scr==="draw")startRound();else if(S.scr==="cats"){renderMyCats();show("cats")}else show(S.scr)}
+hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data);
+}
+</script>
+</body>
+</html>
