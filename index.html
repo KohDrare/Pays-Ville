@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fbfcff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Petit Bac">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Petit Bac entre potes</title>
 <meta name="description" content="Jeu du Petit Bac (pays ville) en ligne entre potes, sans compte : une salle, un code, une lettre, un chrono.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -74,7 +82,6 @@ input[type=text]{width:100%;min-height:48px;border-radius:14px;border:2px solid 
   </div>
   <p class="kick">Pays · Ville · Prénom · Animal · …</p>
   <h1>Le Petit Bac <span>entre potes</span></h1>
-  <p class="sub">Une lettre, des catégories, un chrono. On voit les réponses de tout le monde et le classement en direct. Pas de compte, juste un code.</p>
   <div class="acts">
     <button class="b1" data-go="create">Créer une salle</button>
     <button class="b3" data-go="join">Rejoindre une salle</button>
@@ -330,8 +337,7 @@ button.pt{min-height:36px}
 <style>
 :root{color-scheme:light;--bg:#fbfcff;--card:#ffffff;--ink:#1c2a6e;--mut:#6a73a0;--on:#1c2a6e;--acc:#ffe14d;--hot:#e5322d;--ok:#16a05a;--mid:#f08a12;--line:#dfe4f7;--blue:#2448d8;--hand:"Caveat",cursive;--mark:"Permanent Marker",cursive}
 body{color:var(--ink);background-color:var(--bg);
-  background-image:linear-gradient(90deg,transparent 22px,rgba(229,50,45,.55) 22px,rgba(229,50,45,.55) 24px,transparent 24px),
-  repeating-linear-gradient(0deg,rgba(80,105,210,.30) 0 1px,transparent 1px 32px),
+  background-image:repeating-linear-gradient(0deg,rgba(80,105,210,.30) 0 1px,transparent 1px 32px),
   repeating-linear-gradient(0deg,rgba(120,140,220,.12) 0 1px,transparent 1px 8px),
   repeating-linear-gradient(90deg,rgba(120,140,220,.12) 0 1px,transparent 1px 32px);background-attachment:fixed}
 h1,h2{font-family:var(--mark);font-weight:400;letter-spacing:.01em}
@@ -363,9 +369,9 @@ input[type=text]::placeholder{color:#a8b0d4;font-weight:600}
 .sh-r .lt{font:400 22px var(--mark);color:var(--hot);font-style:normal}
 .sh-r em{font:700 20px var(--hand);font-style:normal;justify-content:center}
 .m10{color:var(--ok)}.m5{color:var(--mid)}
-.stamp{position:absolute;right:-2px;bottom:-40px;transform:rotate(12deg);border:3px solid var(--hot);color:var(--hot);border-radius:10px;padding:4px 12px;font:400 30px/1 var(--mark);text-align:center;background:rgba(255,255,255,.85)}
+.stamp{position:absolute;right:0;bottom:-54px;transform:rotate(12deg);border:3px solid var(--hot);color:var(--hot);border-radius:10px;padding:4px 12px;font:400 30px/1 var(--mark);text-align:center;background:rgba(255,255,255,.85)}
 .stamp small{font:700 13px Rubik;display:block;margin-top:2px}
-.kick{margin:34px 0 4px;font:700 15px Rubik;color:var(--hot)}
+.kick{max-width:58%;margin:26px 0 6px;font:700 15px Rubik;color:var(--hot)}
 #home h1{font-size:clamp(42px,12vw,60px);line-height:1;color:var(--ink)}
 #home h1 span{display:block;color:var(--blue);font-size:.62em;background:linear-gradient(transparent 55%,var(--acc) 55% 92%,transparent 92%);width:fit-content;padding:0 4px}
 #home .sub{color:var(--ink);opacity:.85}
@@ -432,6 +438,28 @@ input[type=text]::placeholder{color:#a8b0d4;font-weight:600}
 .pc .sc{color:var(--hot);font:700 26px var(--hand)}
 .pc .nm{color:var(--ink)}
 .pc .av{border:2.5px solid var(--ink)}
+/* confort mobile */
+.pill{white-space:nowrap}
+#lobby .row>button{flex:1 1 150px!important;min-width:0}
+#scT{text-align:left!important;flex:1}.top .pill{flex:none}
+.hostbar button{font-size:15px;line-height:1.2;padding:6px 8px}
+#scT{font-size:26px!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
+body{overscroll-behavior:none;-webkit-font-smoothing:antialiased}
+button,.chip,.seg button,.vt button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#toast{visibility:hidden;opacity:0;transition:transform .25s,opacity .25s,visibility 0s .25s;bottom:calc(20px + env(safe-area-inset-bottom))}
+#toast.on{visibility:visible;opacity:1;transition:transform .25s,opacity .25s}
+#draw .wrap,#collect .wrap{min-height:100vh!important;min-height:100svh!important}
+.wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+#play .bar,#reveal .bar{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+.ctl{padding-bottom:max(12px,env(safe-area-inset-bottom))!important}
+#home .wrap{padding-top:max(22px,env(safe-area-inset-top))}
+#home .acts{margin-top:22px}
+.top h2{text-align:right}
+.rk .nm,.pl{min-width:0}
+.pl{overflow:hidden}
+@media (max-width:360px){#home h1{font-size:40px}.sh-r>*{padding:5px 3px}.sh-r u{font-size:15px}.fld input{font-size:24px!important}.cat .a{font-size:26px!important}.vt button{padding:0 10px;font-size:14px}#code{font-size:40px}#home .mini button{font-size:14px}}
+@media (min-width:700px){.wrap{padding-top:32px}}
 @media (max-width:380px){.sh-r{grid-template-columns:34px repeat(4,minmax(0,1fr)) 32px}.sh-r u{font-size:16px}}
 </style>
 
@@ -450,8 +478,9 @@ const ls={get(k,d){try{const v=localStorage.getItem("pb_"+k);return v?JSON.parse
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
-let me={pid:ls.get("pid",null),name:""};
-if(!me.pid){me.pid=Math.random().toString(36).slice(2,10);ls.set("pid",me.pid)}
+/* identifiant propre à chaque onglet (garde le même après un rechargement) */
+let me={pid:null,name:""};try{me.pid=sessionStorage.getItem("pb_pid")}catch(e){}
+if(!me.pid){me.pid=Math.random().toString(36).slice(2,10);try{sessionStorage.setItem("pb_pid",me.pid)}catch(e){}}
 let role=null,peer=null,conn=null,conns={},code="";
 let myCats=ls.get("cats",[]);
 let draft={d:2,r:2,n:3,v:1,hard:false,shuf:false,snd:true,cats:[0,1,2,3,4,5,6,7]};
@@ -639,7 +668,7 @@ function startDraw(m){clearInterval(tPlay);L={k:m.k,rounds:m.rounds,L:m.L,cats:m
   const set=HARD;let i=0;const steps=22;const tick=()=>{if(scr!=="draw"||L.k!==m.k)return;slot.textContent=i<steps?rnd(set):m.L;
     if(i<steps){beep(300+i*20,.03);i++;setTimeout(tick,40+i*i*.6)}else{slot.classList.add("done");beep(880,.15);buzz(60);let n=3;const cd=()=>{if(scr!=="draw"||L.k!==m.k)return;if(n>0){$("cd").textContent=n;beep(520,.1);n--;setTimeout(cd,800)}else{beep(1040,.2);buzz(120);openPlay()}};setTimeout(cd,500)}};tick()}
 function openPlay(){L.left=L.dur;$("bigL").textContent=L.L;$("pRnd").textContent=`Manche ${L.k+1}/${L.rounds}`;
-  $("fields").innerHTML=L.cats.map((c,i)=>`<div class="fld" id="fw${i}"><label for="f${i}"><span>${esc(c)}</span><i></i></label><input type="text" id="f${i}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next"></div>`).join("");
+  $("fields").innerHTML=L.cats.map((c,i)=>`<div class="fld" id="fw${i}"><label for="f${i}"><span>${esc(c)}</span><i></i></label><input type="text" id="f${i}" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="next"></div>`).join("");
   show("play");upd();if(L.pending!==undefined){endLocal(L.pending);return}
   tPlay=setInterval(()=>{L.left--;upd();if(L.left<=5&&L.left>0){beep(700,.06);buzz(30)}if(L.left<=0){if(role!=="client")send({t:"stop",auto:true});endLocal(null)}},1000);setTimeout(()=>$("f0")&&$("f0").focus(),150)}
 function upd(){const s=Math.max(L.left,0);$("tTxt").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");$("tTxt").classList.toggle("low",s<=10);$("tBar").style.width=(s/L.dur*100)+"%"}
