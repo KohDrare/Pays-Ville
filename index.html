@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1f4bff">
+<meta name="theme-color" content="#fbfcff">
 <title>Petit Bac entre potes</title>
 <meta name="description" content="Jeu du Petit Bac (pays ville) en ligne entre potes, sans compte : une salle, un code, une lettre, un chrono.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;600;700&family=Permanent+Marker&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#1f4bff,#0a1546);--card:light-dark(#ffffff,#152262);--ink:light-dark(#0d1b52,#eef1ff);--mut:light-dark(#5b6694,#a9b3e6);--on:#fff;--acc:#ffd23f;--hot:#ff4d6d;--ok:#18c37e;--mid:#ff9f1c;--line:light-dark(#e3e7fb,#24336f)}
 *{box-sizing:border-box;min-width:0}
@@ -63,8 +63,17 @@ input[type=text]{width:100%;min-height:48px;border-radius:14px;border:2px solid 
 #home .mini button{font-size:15px;padding:0 8px}
 </style>
 <section id="home" class="scr on"><div class="wrap">
-  <div class="hero" aria-hidden="true"><div class="tile">P</div><div class="tile">A</div><div class="tile">Y</div><div class="tile">S</div><div class="tile">V</div><div class="tile">I</div><div class="tile">L</div></div>
-  <h1>Petit Bac <span>entre potes</span></h1>
+  <div class="hero" aria-hidden="true">
+    <div class="sheet">
+      <div class="sh-r sh-h"><b>Lettre</b><b>Pays</b><b>Ville</b><b>Prénom</b><b>Animal</b><b>Pts</b></div>
+      <div class="sh-r"><i class="lt">B</i><u>Belgique</u><u>Bruxelles</u><u>Bastien</u><u>Baleine</u><em class="m10">40</em></div>
+      <div class="sh-r"><i class="lt">C</i><u>Chili</u><u>Charleroi</u><u>Chloé</u><u class="x">Chien</u><em class="m5">35</em></div>
+      <div class="sh-r"><i class="lt">M</i><u>Maroc</u><u>Mons</u><u></u><u>Mouton</u><em class="m10">30</em></div>
+    </div>
+    <div class="stamp">BAC<br><small>entre potes</small></div>
+  </div>
+  <p class="kick">Pays · Ville · Prénom · Animal · …</p>
+  <h1>Le Petit Bac <span>entre potes</span></h1>
   <p class="sub">Une lettre, des catégories, un chrono. On voit les réponses de tout le monde et le classement en direct. Pas de compte, juste un code.</p>
   <div class="acts">
     <button class="b1" data-go="create">Créer une salle</button>
@@ -179,6 +188,7 @@ input[type=text]{width:100%;min-height:48px;border-radius:14px;border:2px solid 
 .fld{background:var(--card);border-radius:18px;padding:10px 12px 12px;color:var(--ink)}
 .fld label{display:flex;justify-content:space-between;font:700 14px Inter;color:var(--mut);margin-bottom:6px}
 .fld input{border:0!important;background:var(--line)!important;font-size:18px!important;font-weight:600}
+.fld input:focus-visible{outline:0!important;border-bottom:2.5px solid var(--blue)!important}
 .fld.ok label i{color:var(--ok);font-style:normal}
 #stopB{width:100%;min-height:64px;font-size:22px;margin-top:16px}
 </style>
@@ -316,6 +326,115 @@ button.pt{min-height:36px}
   </div>
 </div></section>
 
+<!-- THÈME : copie de Petit Bac (papier Seyès, encre bleue, stylo rouge, fluo) -->
+<style>
+:root{color-scheme:light;--bg:#fbfcff;--card:#ffffff;--ink:#1c2a6e;--mut:#6a73a0;--on:#1c2a6e;--acc:#ffe14d;--hot:#e5322d;--ok:#16a05a;--mid:#f08a12;--line:#dfe4f7;--blue:#2448d8;--hand:"Caveat",cursive;--mark:"Permanent Marker",cursive}
+body{color:var(--ink);background-color:var(--bg);
+  background-image:linear-gradient(90deg,transparent 22px,rgba(229,50,45,.55) 22px,rgba(229,50,45,.55) 24px,transparent 24px),
+  repeating-linear-gradient(0deg,rgba(80,105,210,.30) 0 1px,transparent 1px 32px),
+  repeating-linear-gradient(0deg,rgba(120,140,220,.12) 0 1px,transparent 1px 8px),
+  repeating-linear-gradient(90deg,rgba(120,140,220,.12) 0 1px,transparent 1px 32px);background-attachment:fixed}
+h1,h2{font-family:var(--mark);font-weight:400;letter-spacing:.01em}
+h3{font-family:Rubik,sans-serif}
+.card{background:#fff;color:var(--ink);border:2.5px solid var(--ink);border-radius:8px 16px 10px 14px;box-shadow:5px 5px 0 var(--ink)}
+button{border:2.5px solid var(--ink);border-radius:12px}
+.b1{background:var(--acc);color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.b1:active:not(:disabled){transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.b2{background:#fff;color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.b3{background:#fff;color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.bh{background:var(--hot);color:#fff;box-shadow:4px 4px 0 var(--ink)}
+.b2:active,.b3:active,.bh:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue)}
+input[type=text]{border:2.5px solid var(--ink);border-radius:10px;background:#fff;color:var(--blue);font:700 22px var(--hand)}
+input[type=text]::placeholder{color:#a8b0d4;font-weight:600}
+.back{border:0;color:var(--ink);opacity:1;box-shadow:none;font-weight:700}
+.pill{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.mut{color:var(--mut)}
+#toast{background:var(--ink);color:#fff;border:2px solid var(--ink)}
+/* accueil */
+#home .hero{height:auto;margin:10px 0 14px;position:relative}
+.sheet{background:#fff;border:2.5px solid var(--ink);border-radius:6px;box-shadow:6px 6px 0 var(--ink);transform:rotate(-1.5deg);overflow:hidden}
+.sh-r{display:grid;grid-template-columns:42px repeat(4,minmax(0,1fr)) 40px;border-top:1.5px solid #b9c4ee}
+.sh-r>*{padding:6px 5px;border-left:1.5px solid #b9c4ee;min-height:38px;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
+.sh-r>*:first-child{border-left:0;justify-content:center}
+.sh-h{border-top:0;background:#eef1fd}.sh-h b{font:700 11px Rubik;text-transform:none;color:var(--mut)}
+.sh-r u{text-decoration:none;font:700 19px var(--hand);color:var(--blue)}
+.sh-r u.x{text-decoration:line-through;text-decoration-color:var(--hot);text-decoration-thickness:2px}
+.sh-r .lt{font:400 22px var(--mark);color:var(--hot);font-style:normal}
+.sh-r em{font:700 20px var(--hand);font-style:normal;justify-content:center}
+.m10{color:var(--ok)}.m5{color:var(--mid)}
+.stamp{position:absolute;right:-2px;bottom:-40px;transform:rotate(12deg);border:3px solid var(--hot);color:var(--hot);border-radius:10px;padding:4px 12px;font:400 30px/1 var(--mark);text-align:center;background:rgba(255,255,255,.85)}
+.stamp small{font:700 13px Rubik;display:block;margin-top:2px}
+.kick{margin:34px 0 4px;font:700 15px Rubik;color:var(--hot)}
+#home h1{font-size:clamp(42px,12vw,60px);line-height:1;color:var(--ink)}
+#home h1 span{display:block;color:var(--blue);font-size:.62em;background:linear-gradient(transparent 55%,var(--acc) 55% 92%,transparent 92%);width:fit-content;padding:0 4px}
+#home .sub{color:var(--ink);opacity:.85}
+/* réglages */
+.seg button{border:2px solid var(--ink);background:#fff;color:var(--ink)}
+.seg button.on{background:var(--blue);color:#fff}
+.chip{border:2px solid var(--ink);background:#fff;color:var(--ink)}
+.chip.on{background:var(--acc)}
+.chip.cu{border-style:dashed}
+.tg{border:2px solid var(--ink);background:#e9ecf8}.tg.on{background:var(--ok)}
+.tg::after{top:2px;left:2px;border:2px solid var(--ink);box-shadow:none}.tg.on::after{left:24px}
+#setupErr{color:var(--hot)!important;font-weight:700}
+/* salle */
+#code{color:var(--hot);font-family:var(--mark);font-weight:400;letter-spacing:.14em}
+.pl{background:#f4f6fe;border:2px solid var(--ink);border-radius:10px}
+.pl .av,.rk .av,.pc .av{border:2px solid var(--ink)}
+/* tirage */
+#slot{background:#fff;color:var(--hot);border:3px solid var(--ink);border-radius:14px;box-shadow:8px 8px 0 var(--ink);font-family:var(--mark);font-weight:400;transform:rotate(-3deg)}
+#slot.done{background:var(--acc);color:var(--ink)}
+#cd{color:var(--hot);font-family:var(--mark);font-weight:400}
+#drawRnd{color:var(--ink)}
+/* manche */
+#play .bar,#reveal .bar,.ctl{background:rgba(251,252,255,.96);border-bottom:2.5px solid var(--ink)}
+.ctl{border-bottom:0;border-top:2.5px solid var(--ink);padding-left:2px;padding-right:2px}
+#bigL,#rvL{background:var(--acc);color:var(--hot);border:2.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-family:var(--mark);font-weight:400;transform:rotate(-4deg)}
+#tTxt{font-family:Rubik;color:var(--ink)}#tTxt.low{color:var(--hot)}
+#pRnd,#rvSub{color:var(--mut)!important;opacity:1!important}
+.trk,.trk2{background:#e3e7f7;border:2px solid var(--ink);height:14px}
+#tBar{background:var(--blue)}#rvBar{background:var(--hot)}
+.fld{background:#fff;border:2.5px solid var(--ink);border-radius:8px 14px 10px 12px;box-shadow:4px 4px 0 var(--ink);padding:8px 14px 6px}
+.fld label{font:700 13px Rubik;color:var(--mut);margin-bottom:0}
+.fld input{border:0!important;border-bottom:2px dashed #b9c4ee!important;border-radius:0!important;background:transparent!important;color:var(--blue)!important;font:700 28px var(--hand)!important;padding:0 2px!important;min-height:44px}
+.fld.ok label i{color:var(--ok);font:700 22px var(--hand)}
+#collect .wrap>div:first-child{color:var(--hot)!important;font-family:var(--mark)!important;font-weight:400!important;border:5px solid var(--hot);border-radius:16px;padding:6px 22px;transform:rotate(-8deg)}
+#stopBy{color:var(--ink)}
+/* fiches */
+#rvT{font-family:var(--mark);font-weight:400;font-size:24px;color:var(--ink)}
+#rvCd{color:var(--hot);font-family:Rubik}#rvCd small{color:var(--mut);opacity:1}
+#rvHint{color:var(--mut)!important;opacity:1!important}
+.ban{background:#fff;color:var(--hot);border:2.5px solid var(--hot);font-family:Rubik}
+.cat{border:2.5px solid var(--ink);border-radius:8px 14px 10px 12px;box-shadow:4px 4px 0 var(--ink)}
+.cat h3{font:700 13px Rubik;color:var(--mut)}
+.cat .a{font:700 30px/1.1 var(--hand)!important;color:var(--blue)}
+.cat .a.bad{text-decoration-thickness:3px!important;opacity:.75}
+.pt{background:transparent!important;border:3px solid;border-radius:50%;width:54px;height:46px;min-width:54px;font:700 26px var(--hand)!important;transform:rotate(-8deg);box-shadow:none;padding:0}
+.p10{color:var(--ok);border-color:var(--ok)}.p5{color:var(--mid);border-color:var(--mid)}.p0{color:var(--hot);border-color:var(--hot)}
+.vt button{border:2px solid var(--ink);background:#fff;color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.vt button.on.yes{background:var(--ok);color:#fff}.vt button.on.no{background:var(--hot);color:#fff}
+#reveal .tot,.tot{background:var(--acc)!important;color:var(--ink)!important;border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+#reveal .tot b{font:700 40px var(--hand)}
+/* scores */
+#scT{color:var(--ink)}
+.rk{background:#fff;border:2.5px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink)}
+.rk.me{outline:0;background:#fffbe0}
+.rk .n{font-family:var(--mark);font-weight:400;color:var(--hot)}
+.rk .tot{background:none!important;border:0!important;box-shadow:none!important;display:block!important;padding:0!important;margin:0!important;font:700 34px var(--hand)!important;color:var(--blue)!important}
+.rk .tot small{font:700 15px Rubik;color:var(--ok)}
+.rk .adj button{border:2px solid var(--ink);background:#fff}
+#scWait,#waitHost,#endWait,#endSub{color:var(--ink)}
+/* podium */
+#end h2{color:var(--ink)}
+.pc .blk{background:#fff;color:var(--ink);border:2.5px solid var(--ink);border-bottom:0;font-family:var(--mark);font-weight:400}
+.pc:nth-child(2) .blk{background:var(--acc)}
+.pc .sc{color:var(--hot);font:700 26px var(--hand)}
+.pc .nm{color:var(--ink)}
+.pc .av{border:2.5px solid var(--ink)}
+@media (max-width:380px){.sh-r{grid-template-columns:34px repeat(4,minmax(0,1fr)) 32px}.sh-r u{font-size:16px}}
+</style>
+
 <div id="toast" role="status"></div>
 
 <script>
@@ -420,7 +539,7 @@ function onToHost(p){if(!H)return;const pid=String(p.from||"").slice(0,12),d=p.m
 function onLeave(pid){if(!H)return;const p=H.players.find(x=>x.pid===pid);if(!p||!p.on||pid===me.pid)return;
   /* petit délai : un téléphone qui change d'appli revient souvent tout de suite */
   setTimeout(()=>{if(!H||!ch)return;const st=ch.presenceState();if(st[pid]&&st[pid].length)return;p.on=false;toast(p.name+" s'est déconnecté");bcLobby();if(H.phase==="collect")checkAll()},6000)}
-function lobbyMsg(){return{t:"lobby",code,phase:H.phase,players:H.players.map(p=>({pid:p.pid,name:p.name,on:p.on,total:p.total})),info:`${H.cfg.rounds} manche${H.cfg.rounds>1?"s":""} · ${fmtT(H.cfg.dur)} · ${H.cfg.n} catégories${H.cfg.shuf?" qui changent":""}${H.cfg.hard?" · lettres difficiles":""} · réponses visibles ${H.cfg.rev} s`}}
+function lobbyMsg(){return{t:"lobby",code,phase:H.phase,players:H.players.map(p=>({pid:p.pid,name:p.name,on:p.on,total:p.total})),info:`${H.cfg.rounds} manche${H.cfg.rounds>1?"s":""} · ${fmtT(H.cfg.dur)} · ${H.cfg.n} catégories${H.cfg.shuf?" qui changent":""}${H.cfg.hard?" · lettres difficiles":""}`}}
 function bcLobby(){bc(lobbyMsg())}
 /* l'hôte renvoie l'état de la salle régulièrement, pour ceux qui auraient raté un message */
 setInterval(()=>{if(role==="host"&&H&&H.phase==="lobby")bcLobby()},5000);
