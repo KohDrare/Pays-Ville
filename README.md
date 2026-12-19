@@ -1,6 +1,6 @@
-# Petit Bac entre potes
+# Pays / Ville
 
-Jeu du Petit Bac (« pays ville ») en ligne, pour téléphone, sans compte.
+Jeu du Pays / Ville (petit bac) en ligne, pour téléphone, sans compte.
 
 **Jouer :** https://kohdrare.github.io/Pays-Ville/
 
@@ -8,7 +8,7 @@ Jeu du Petit Bac (« pays ville ») en ligne, pour téléphone, sans compte.
 - Un joueur crée une salle et partage le code ou le lien d'invitation.
 - Les autres rejoignent avec leur pseudo (jusqu'à 12 joueurs).
 - La même lettre tombe sur tous les téléphones, le chrono démarre, le premier qui touche STOP arrête la manche pour tout le monde.
-- Fiche par joueur : tout le monde vote 👍 ou 👎 sur chaque réponse, la majorité décide. L'hôte passe au joueur suivant avec « Changer de joueur ».
+- Correction catégorie par catégorie : on voit ce que chacun a mis, on discute, on vote 👍 / 👎 et chacun peut changer les points. L'hôte passe à la catégorie suivante.
 - Points automatiques d'après le vote : 10 pour une réponse validée unique, 5 si quelqu'un d'autre a la même, 0 si refusée ou vide. L'hôte peut forcer les points.
 
 ## Technique

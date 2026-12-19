@@ -7,13 +7,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Petit Bac">
+<meta name="apple-mobile-web-app-title" content="Pays / Ville">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Petit Bac entre potes</title>
-<meta name="description" content="Jeu du Petit Bac (pays ville) en ligne entre potes, sans compte : une salle, un code, une lettre, un chrono.">
+<title>Pays / Ville</title>
+<meta name="description" content="Jeu du Pays / Ville en ligne entre potes, sans compte : une salle, un code, une lettre, un chrono.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;600;700&family=Permanent+Marker&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -74,14 +74,14 @@ input[type=text]{width:100%;min-height:48px;border-radius:14px;border:2px solid 
   <div class="hero" aria-hidden="true">
     <div class="sheet">
       <div class="sh-r sh-h"><b>Lettre</b><b>Pays</b><b>Ville</b><b>Prénom</b><b>Animal</b><b>Pts</b></div>
-      <div class="sh-r"><i class="lt">B</i><u>Belgique</u><u>Bruxelles</u><u>Bastien</u><u>Baleine</u><em class="m10">40</em></div>
-      <div class="sh-r"><i class="lt">C</i><u>Chili</u><u>Charleroi</u><u>Chloé</u><u class="x">Chien</u><em class="m5">35</em></div>
-      <div class="sh-r"><i class="lt">M</i><u>Maroc</u><u>Mons</u><u></u><u>Mouton</u><em class="m10">30</em></div>
+      <div class="sh-r"><i class="lt">B</i><u>Brésil</u><u>Berlin</u><u>Barnabé</u><u>Blobfish</u><em class="m10">40</em></div>
+      <div class="sh-r"><i class="lt">C</i><u>Cuba</u><u>Cancún</u><u>Cléo</u><u class="x">Chien</u><em class="m5">35</em></div>
+      <div class="sh-r"><i class="lt">M</i><u>Mongolie</u><u>Miami</u><u></u><u>Morse</u><em class="m10">30</em></div>
     </div>
-    <div class="stamp">BAC<br><small>entre potes</small></div>
+    <div class="stamp">P/V<br><small>entre potes</small></div>
   </div>
-  <p class="kick">Pays · Ville · Prénom · Animal · …</p>
-  <h1>Le Petit Bac <span>entre potes</span></h1>
+  <p class="kick">Prénom · Animal · Métier · …</p>
+  <h1>Pays / Ville <span>entre potes</span></h1>
   <div class="acts">
     <button class="b1" data-go="create">Créer une salle</button>
     <button class="b3" data-go="join">Rejoindre une salle</button>
@@ -109,7 +109,7 @@ input[type=text]{width:100%;min-height:48px;border-radius:14px;border:2px solid 
 <section id="setup" class="scr"><div class="wrap">
   <div class="top"><button class="back" data-go="home">← Retour</button><h2 id="setupT" style="font-size:24px">Créer une salle</h2></div>
   <div class="card">
-    <div class="opt"><h3>Ton pseudo</h3><input type="text" id="nameA" maxlength="16" placeholder="Ex. Arthur" autocomplete="nickname"></div>
+    <div class="opt"><h3>Ton pseudo</h3><input type="text" id="nameA" maxlength="16" placeholder="Ex. Capitaine Moustache" autocomplete="nickname"></div>
     <div class="opt"><h3>Temps par manche</h3><div class="seg" id="segD"></div></div>
     <div class="opt"><h3>Nombre de manches</h3><div class="seg" id="segR"></div></div>
     <div class="opt"><h3>Catégories par manche</h3><div class="seg" id="segN"></div></div>
@@ -132,7 +132,7 @@ input[type=text]{width:100%;min-height:48px;border-radius:14px;border:2px solid 
 <section id="join" class="scr"><div class="wrap">
   <div class="top"><button class="back" data-go="home">← Retour</button><h2 style="font-size:24px">Rejoindre</h2></div>
   <div class="card col">
-    <div><h3 style="font-size:17px;margin-bottom:8px">Ton pseudo</h3><input type="text" id="nameB" maxlength="16" placeholder="Ex. Guillaume" autocomplete="nickname"></div>
+    <div><h3 style="font-size:17px;margin-bottom:8px">Ton pseudo</h3><input type="text" id="nameB" maxlength="16" placeholder="Ex. Bernard le homard" autocomplete="nickname"></div>
     <div><h3 style="font-size:17px;margin-bottom:8px">Code de la salle</h3><input type="text" id="codeIn" maxlength="8" placeholder="Ex. K7P2Q" autocapitalize="characters" autocomplete="off" spellcheck="false" style="font-family:Rubik;font-size:24px;letter-spacing:.15em;text-transform:uppercase"></div>
     <p id="joinErr" style="margin:0;color:var(--hot);font-weight:600;font-size:14px"></p>
     <button class="b1" id="goJoin" style="min-height:58px">Entrer dans la salle</button>
@@ -241,6 +241,8 @@ input[type=text]{width:100%;min-height:48px;border-radius:14px;border:2px solid 
 .pt{min-width:46px;min-height:36px;border-radius:10px;font:800 15px Rubik;display:grid;place-items:center;color:#fff;padding:0 8px}
 button.pt{min-height:36px}
 .p10{background:var(--ok)}.p5{background:var(--mid)}.p0{background:var(--hot)}
+.who2{display:flex;align-items:center;gap:8px;font:700 15px Rubik;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat.mine{background:#fffbe0}
 .ch{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .cat .a{font:700 20px Inter;margin:4px 0;overflow-wrap:anywhere}.cat .a.no{color:var(--mut);font-weight:400;font-style:italic}.cat .a.bad{text-decoration:line-through;text-decoration-color:var(--hot);opacity:.7}
 .warn{display:block;color:var(--hot);font-size:13px;font-weight:600}.dupn{display:block;color:var(--mid);font-size:13px;font-weight:700}
@@ -313,7 +315,7 @@ button.pt{min-height:36px}
   <div class="top"><button class="back" data-go="home">← Retour</button><h2 style="font-size:24px">Catégories</h2></div>
   <div class="card">
     <p class="mut" style="margin:0 0 10px">Ajoute tes propres catégories : elles apparaîtront quand tu crées une salle. Touche une catégorie perso pour la supprimer.</p>
-    <div class="row" style="flex-wrap:nowrap"><input type="text" id="newCatB" maxlength="28" placeholder="Ex. Joueur des Diables Rouges"><button class="b1" id="addCatB" style="flex:none">Ajouter</button></div>
+    <div class="row" style="flex-wrap:nowrap"><input type="text" id="newCatB" maxlength="28" placeholder="Ex. Truc qu'on perd tout le temps"><button class="b1" id="addCatB" style="flex:none">Ajouter</button></div>
     <h3 style="font-size:16px;margin:16px 0 8px">Tes catégories</h3>
     <div class="chips" id="myCats"></div>
     <h3 style="font-size:16px;margin:16px 0 8px">Catégories du jeu</h3>
@@ -328,12 +330,12 @@ button.pt{min-height:36px}
     <p style="margin:0"><b>1. La salle.</b> Un joueur crée la salle et partage le code ou le lien. Les autres rejoignent avec leur pseudo, sans compte.</p>
     <p style="margin:0"><b>2. La lettre.</b> L'hôte lance la manche : la même lettre tombe sur tous les téléphones en même temps.</p>
     <p style="margin:0"><b>3. Le chrono.</b> Remplis chaque catégorie avec un mot qui commence par la lettre. Le premier qui a fini touche STOP : la manche s'arrête pour tout le monde.</p>
-    <p style="margin:0"><b>4. Les fiches.</b> On passe les joueurs un par un : leur fiche montre toutes leurs réponses. Tout le monde vote 👍 ou 👎 sur chaque réponse, la majorité décide. Réponse validée unique : 10 points. Même réponse validée qu'un autre : 5. Refusée ou vide : 0. L'hôte peut forcer les points et passe au joueur suivant.</p>
+    <p style="margin:0"><b>4. La correction.</b> On passe les catégories une par une : chacun voit ce que tout le monde a mis. On en discute, on vote 👍 ou 👎, et chacun peut toucher les points pour les changer. Réponse validée unique : 10. Même réponse qu'un autre : 5. Refusée ou vide : 0. L'hôte passe à la catégorie suivante.</p>
     <p style="margin:0"><b>5. Le classement.</b> Après chaque manche, le classement s'affiche avec les points gagnés. Podium à la fin.</p>
   </div>
 </div></section>
 
-<!-- THÈME : copie de Petit Bac (papier Seyès, encre bleue, stylo rouge, fluo) -->
+<!-- THÈME : copie de Pays / Ville (papier Seyès, encre bleue, stylo rouge, fluo) -->
 <style>
 :root{color-scheme:light;--bg:#fbfcff;--card:#ffffff;--ink:#1c2a6e;--mut:#6a73a0;--on:#1c2a6e;--acc:#ffe14d;--hot:#e5322d;--ok:#16a05a;--mid:#f08a12;--line:#dfe4f7;--blue:#2448d8;--hand:"Caveat",cursive;--mark:"Permanent Marker",cursive}
 body{color:var(--ink);background-color:var(--bg);
@@ -467,7 +469,7 @@ button,.chip,.seg button,.vt button{touch-action:manipulation;-webkit-user-selec
 
 <script>
 {
-const BASE=["Pays","Ville","Prénom de fille","Prénom de garçon","Animal","Fruit ou légume","Métier","Objet","Marque","Sport","Célébrité","Film ou série","Plat ou dessert","Couleur","Instrument de musique","Partie du corps","Vêtement","Moyen de transport","Plante ou fleur","Chanteur ou chanteuse","Personnage de fiction","Jeu vidéo","Mot en anglais","Insulte gentille","Truc dans une cuisine","Boisson","Footballeur","Dessin animé","Capitale","Fleuve ou montagne","Verbe","Adjectif","Chose qui pue","Excuse pour être en retard","Cadeau nul","Truc belge"];
+const BASE=["Pays","Ville","Prénom de fille","Prénom de garçon","Animal","Fruit ou légume","Métier","Objet","Marque","Sport","Célébrité","Film ou série","Plat ou dessert","Couleur","Instrument de musique","Partie du corps","Vêtement","Moyen de transport","Plante ou fleur","Chanteur ou chanteuse","Personnage de fiction","Jeu vidéo","Mot en anglais","Insulte gentille","Truc dans une cuisine","Boisson","Footballeur","Dessin animé","Capitale","Fleuve ou montagne","Verbe","Adjectif","Chose qui pue","Excuse pour être en retard","Cadeau nul","Truc qu'on trouve dans un frigo"];
 const DUR=[30,45,60,90,120,150,180,240],RND=[1,3,5,8,10,15],NC=[4,5,6,8,10,12],REV=[5,10,15,20,30];
 const EASY="ABCDEFGHIJLMNOPRSTUV".split(""),HARD="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const COLORS=["#ff4d6d","#18c37e","#ff9f1c","#7b5cff","#00b4d8","#e75480","#2ec4b6","#f15bb5","#8ac926","#fb5607","#3a86ff","#9d4edd"];
@@ -594,7 +596,7 @@ $("goJoin").onclick=async()=>{unlockAudio();snd=true;const c=$("codeIn").value.t
 function inviteLink(){return location.origin+location.pathname+"?salle="+code}
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast(t)}}
 $("copyCode").onclick=()=>copy(code,"Code copié");
-$("copyLink").onclick=async()=>{const url=inviteLink(),txt=`Viens jouer au Petit Bac avec moi ! Salle ${code}`;if(navigator.share){try{await navigator.share({title:"Petit Bac entre potes",text:txt,url});return}catch(e){if(e.name==="AbortError")return}}copy(txt+" : "+url,"Lien d'invitation copié")};
+$("copyLink").onclick=async()=>{const url=inviteLink(),txt=`Viens jouer au Pays / Ville avec moi ! Salle ${code}`;if(navigator.share){try{await navigator.share({title:"Pays / Ville",text:txt,url});return}catch(e){if(e.name==="AbortError")return}}copy(txt+" : "+url,"Lien d'invitation copié")};
 $("startGame").onclick=()=>{unlockAudio();if(H&&H.phase==="lobby")newRound()};
 
 /* ---------- logique de l'hôte ---------- */
@@ -604,7 +606,8 @@ function newRound(){H.k++;H.L=pickLetter();H.cats=pickCats();H.answers={};H.stop
   bc({t:"round",k:H.k,rounds:H.cfg.rounds,L:H.L,cats:H.cats,dur:H.cfg.dur})}
 function hostRecv(pid,m){if(!H)return;const p=H.players.find(x=>x.pid===pid);if(!p)return;
   if(m.t==="stop"){if(H.phase!=="play")return;H.phase="collect";H.stopBy=m.auto?null:p.name;bc({t:"stop",by:H.stopBy});clearTimeout(H.ct);H.ct=setTimeout(finalize,4000);checkAll()}
-  else if(m.t==="vote"&&H.phase==="vote"&&m.k===H.k&&m.j===H.sheet&&p.inRound){const kk=m.j+"-"+m.i;if(!H.rows[m.j]||!H.cats[m.i])return;(H.votes[kk]=H.votes[kk]||{})[pid]=m.v?1:0;bcSheet()}
+  else if(m.t==="vote"&&H.phase==="vote"&&m.k===H.k&&m.i===H.sheet&&p.inRound){if(!H.rows[m.j]||!H.cats[m.i])return;const kk=m.j+"-"+m.i;(H.votes[kk]=H.votes[kk]||{})[pid]=m.v?1:0;bcSheet()}
+  else if(m.t==="ovr"&&H.phase==="vote"&&m.k===H.k&&m.i===H.sheet){if(!H.rows[m.j]||!H.cats[m.i])return;const kk=m.j+"-"+m.i,o=H.ovr[kk];if(o===undefined)H.ovr[kk]=10;else if(o===10)H.ovr[kk]=5;else if(o===5)H.ovr[kk]=0;else delete H.ovr[kk];H.lastBy=p.name;bcSheet()}
   else if(m.t==="answers"&&m.k===H.k){H.answers[pid]=(Array.isArray(m.ans)?m.ans:[]).slice(0,20).map(a=>String(a||"").slice(0,40));if(H.phase==="collect")checkAll()}}
 function checkAll(){if(H.players.filter(p=>p.on&&p.inRound).every(p=>H.answers[p.pid]))finalize()}
 function finalize(){if(!H||H.phase!=="collect")return;clearTimeout(H.ct);H.phase="vote";
@@ -617,11 +620,10 @@ function tally(j,i){const r=H.rows[j],a=r.ans[i],auto=valid(a,H.L);if(!a)return{
   return{auto,ok:yes>no||(yes===no&&auto),yes,no,cast}}
 function computePts(){const ok=H.rows.map((r,j)=>H.cats.map((c,i)=>tally(j,i).ok));
   H.rows.forEach((r,j)=>{r.pts=H.cats.map((c,i)=>{const o=H.ovr[j+"-"+i];if(o!==undefined)return o;if(!ok[j][i])return 0;const k=key(r.ans[i]);return H.rows.filter((x,m)=>ok[m][i]&&key(x.ans[i])===k).length>1?5:10})})}
-function bcSheet(){computePts();const j=H.sheet,r=H.rows[j];
-  const items=H.cats.map((c,i)=>{const t=tally(j,i),k=key(r.ans[i]);return{cat:c,ans:r.ans[i],auto:t.auto,ok:t.ok,yes:t.yes,no:t.no,cast:t.cast,pts:r.pts[i],forced:H.ovr[j+"-"+i]!==undefined,
-    dup:r.ans[i]?H.rows.filter((x,m)=>m!==j&&x.ans[i]&&key(x.ans[i])===k).map(x=>x.name):[]}});
-  const tot=r.pts.reduce((a,b)=>a+b,0);
-  bc({t:"sheet",k:H.k,rounds:H.cfg.rounds,L:H.L,j,n:H.rows.length,pid:r.pid,name:r.name,items,tot,stopBy:H.stopBy,voters:voters().length})}
+function bcSheet(){computePts();const i=H.sheet;
+  const items=H.rows.map((r,j)=>{const t=tally(j,i),k=key(r.ans[i]);return{j,pid:r.pid,name:r.name,ans:r.ans[i],auto:t.auto,ok:t.ok,yes:t.yes,no:t.no,cast:t.cast,pts:r.pts[i],forced:H.ovr[j+"-"+i]!==undefined,
+    dup:!!r.ans[i]&&t.ok&&H.rows.some((x,m)=>m!==j&&x.ans[i]&&key(x.ans[i])===k&&tally(m,i).ok)}});
+  bc({t:"sheet",k:H.k,rounds:H.cfg.rounds,L:H.L,i,n:H.cats.length,cat:H.cats[i],items,stopBy:H.stopBy})}
 function rankOf(list){const s=list.slice().sort((a,b)=>b.total-a.total);return pid=>s.findIndex(p=>p.pid===pid)+1}
 function applyScores(){if(!H||H.phase!=="vote")return;computePts();H.phase="scores";const before=rankOf(H.players);
   H.players.forEach(p=>{p.prev=before(p.pid);const r=H.rows.find(x=>x.pid===p.pid);p.last=r?r.pts.reduce((a,b)=>a+b,0):0;p.total+=p.last});
@@ -635,10 +637,9 @@ $("fixEnd").onclick=()=>{if(!H||H.phase!=="end")return;H.phase="scores";bcScores
 $("nextB").onclick=()=>{if(!H||H.phase!=="scores")return;if(H.k+1>=H.cfg.rounds){H.phase="end";const s=H.players.slice().sort((a,b)=>b.total-a.total);bc({t:"end",players:s.map(p=>({pid:p.pid,name:p.name,total:p.total}))})}else newRound()};
 $("again").onclick=()=>{if(!H)return;H.players.forEach(p=>{p.total=0;p.last=0});H.k=-1;H.used=[];newRound()};
 $("prevSh").onclick=()=>{if(H&&H.phase==="vote"&&H.sheet>0){H.sheet--;bcSheet()}};
-$("nextSh").onclick=()=>{if(!H||H.phase!=="vote")return;if(H.sheet+1<H.rows.length){H.sheet++;bcSheet()}else applyScores()};
-$("rvList").addEventListener("click",e=>{const v=e.target.closest("button[data-v]");if(v){send({t:"vote",k:L.k,j:L.sheet,i:+v.dataset.i,v:+v.dataset.v});return}
-  const b=e.target.closest("button[data-o]");if(!b||!H||H.phase!=="vote")return;const kk=H.sheet+"-"+b.dataset.o,o=H.ovr[kk];
-  if(o===undefined)H.ovr[kk]=10;else if(o===10)H.ovr[kk]=5;else if(o===5)H.ovr[kk]=0;else delete H.ovr[kk];bcSheet()});
+$("nextSh").onclick=()=>{if(!H||H.phase!=="vote")return;if(H.sheet+1<H.cats.length){H.sheet++;bcSheet()}else applyScores()};
+$("rvList").addEventListener("click",e=>{const v=e.target.closest("button[data-v]");if(v){send({t:"vote",k:L.k,i:L.sheet,j:+v.dataset.j,v:+v.dataset.v});buzz(15);return}
+  const b=e.target.closest("button[data-o]");if(b){send({t:"ovr",k:L.k,i:L.sheet,j:+b.dataset.o});buzz(15)}});
 
 /* ---------- validation ---------- */
 function norm(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toUpperCase()}
@@ -681,21 +682,19 @@ function endLocal(by){if(L.ended)return;L.ended=true;const kk=L.k;clearInterval(
   $("stopBy").textContent=by===me.name?"Tu as dit STOP !":by?`✋ ${by} a dit STOP !`:"⏰ Temps écoulé !";show("collect");send({t:"answers",k:kk,ans});if(role==="client")setTimeout(()=>send({t:"answers",k:kk,ans}),1500)}
 
 /* ---------- révélation ---------- */
-function renderSheet(m){const fresh=scr!=="reveal"||L.rk!==m.k||L.sheet!==m.j;L.rk=m.k;L.sheet=m.j;L.k=m.k;
-  $("rvL").textContent=m.L;$("rvSub").textContent=`Manche ${m.k+1} / ${m.rounds}`;
-  $("rvAv").style.background=colorOf(m.pid);$("rvAv").innerHTML=initial(m.name);
-  $("rvT").textContent=m.pid===me.pid?"Ta fiche":(/^[aeiouyhàâéèêîôûAEIOUYHÉÈÊÎÔ]/.test(m.name)?"Fiche d'":"Fiche de ")+m.name;$("rvCd").innerHTML=`${m.j+1}/${m.n}<small>joueurs</small>`;$("rvBar").style.width=((m.j+1)/m.n*100)+"%";
-  $("rvBan").innerHTML=m.stopBy&&m.j===0?`<div class="ban">✋ STOP lancé par ${esc(m.stopBy)}</div>`:"";
+function renderSheet(m){const fresh=scr!=="reveal"||L.rk!==m.k||L.sheet!==m.i;L.rk=m.k;L.sheet=m.i;L.k=m.k;
+  $("rvL").textContent=m.L;$("rvSub").textContent=`Catégorie ${m.i+1}/${m.n} · Manche ${m.k+1}/${m.rounds}`;
+  $("rvAv").style.display="none";$("rvT").textContent=m.cat;$("rvCd").innerHTML=`${m.i+1}/${m.n}<small>catégories</small>`;$("rvBar").style.width=((m.i+1)/m.n*100)+"%";
+  $("rvBan").innerHTML=m.stopBy&&m.i===0?`<div class="ban">✋ STOP lancé par ${esc(m.stopBy)}</div>`:"";
   const host=role==="host";
-  $("rvList").innerHTML=m.items.map((it,i)=>{const mine=it.cast&&me.pid in it.cast?it.cast[me.pid]:(it.auto?1:0);
-    const badge=host?`<button class="pt p${it.pts}" data-o="${i}" aria-label="Forcer les points">${it.pts}${it.forced?"✎":""}</button>`:`<span class="pt p${it.pts}">${it.pts}${it.forced?"✎":""}</span>`;
+  $("rvList").innerHTML=m.items.map(it=>{const mine=it.cast&&me.pid in it.cast?it.cast[me.pid]:(it.auto?1:0);
     const why=!it.ans?"":!it.auto?`<span class="warn">Ne commence pas par ${esc(m.L)}</span>`:"";
-    const dup=it.dup.length?`<span class="dupn">= aussi mis par ${esc(it.dup.join(", "))}</span>`:"";
-    return`<div class="cat"><div class="ch"><h3>${esc(it.cat)}</h3>${badge}</div><div class="a ${it.ans?(it.ok?"":"bad"):"no"}">${it.ans?esc(it.ans):"vide"}</div>${why}${dup}
-      ${it.ans?`<div class="vt"><button data-v="1" data-i="${i}" class="${mine?"on yes":""}" aria-label="Valide">👍 Valide</button><button data-v="0" data-i="${i}" class="${mine?"":"on no"}" aria-label="Refusée">👎 Refusée</button><span class="cnt">${it.yes} 👍 · ${it.no} 👎</span></div>`:""}</div>`}).join("")
-    +`<div class="tot"><span style="font-weight:700">Total de la fiche</span><b>${m.tot}</b></div>`;
-  $("rvHint").textContent=host?"Les votes décident si une réponse est valide. Touche les points d'une catégorie pour les forcer (10 → 5 → 0 → auto).":"Vote 👍 ou 👎 sur chaque réponse. L'hôte passe au joueur suivant.";
-  $("rvCtl").style.display=host?"":"none";$("prevSh").disabled=m.j===0;$("nextSh").textContent=m.j+1<m.n?"Changer de joueur →":"Voir les scores →";
+    const dup=it.dup?`<span class="dupn">= même réponse qu'un autre</span>`:"";
+    return`<div class="cat ${it.pid===me.pid?"mine":""}"><div class="ch"><span class="who2"><span class="dot" style="background:${colorOf(it.pid)}"></span>${esc(it.name)}${it.pid===me.pid?" (toi)":""}</span><button class="pt p${it.pts}" data-o="${it.j}" aria-label="Changer les points de ${esc(it.name)}">${it.pts}${it.forced?"✎":""}</button></div>
+      <div class="a ${it.ans?(it.ok?"":"bad"):"no"}">${it.ans?esc(it.ans):"rien mis"}</div>${why}${dup}
+      ${it.ans?`<div class="vt"><button data-v="1" data-j="${it.j}" class="${mine?"on yes":""}" aria-label="Valide">👍</button><button data-v="0" data-j="${it.j}" class="${mine?"":"on no"}" aria-label="Refusée">👎</button><span class="cnt">${it.yes} 👍 · ${it.no} 👎</span></div>`:""}</div>`}).join("");
+  $("rvHint").textContent="Discutez ! Votez 👍 / 👎, ou touchez les points pour les changer (10 → 5 → 0 → auto)."+(host?"":" L'hôte passe à la catégorie suivante.");
+  $("rvCtl").style.display=host?"":"none";$("prevSh").disabled=m.i===0;$("nextSh").textContent=m.i+1<m.n?"Catégorie suivante →":"Voir les scores →";
   if(fresh){show("reveal");beep(600,.1)}}
 
 /* ---------- scores ---------- */
